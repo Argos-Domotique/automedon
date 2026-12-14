@@ -105,8 +105,8 @@ test('chaque case à cocher masque puis réaffiche son groupe', async () => {
   const {page, image} = await ouvrir();
   const cases = page.getByRole('checkbox');
   const noms = await page.locator('fieldset label').allTextContents();
-  assert.deepEqual(noms, ['Châssis', 'Parois', 'Bacs', 'Centre fixe', 'Cases', 'Toit', 'Places des trappes',
-    'Places de l’énergie', 'Lesques']);
+  assert.deepEqual(noms, ['Châssis', 'Parois', 'Bacs', 'Centre fixe', 'Cases', 'Toit', 'Roues', 'Timon',
+    'Places des trappes', 'Places de l’énergie', 'Lesques']);
   const basculer = async (nom, avant) => {
     const boite = cases.nth(noms.indexOf(nom));
     await boite.uncheck();

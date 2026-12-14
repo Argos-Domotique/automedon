@@ -42,6 +42,11 @@ def cotes(p: Parametres) -> dict:
             "ouvert": round(p.sommet_ouvert),
             "pente_degres": round(math.degrees(p.angle_volet)),
         },
+        "roues": {
+            "diametre_mm": p.diametre_roue,
+            "largeur_mm": p.largeur_roue,
+            "braquage_degres": p.braquage,
+        },
         "places_energie_mm": {
             "panneau": {"longueur": p.cote_panneau, "largeur": p.cote_panneau, "hauteur": p.place_panneau},
             "batterie": energie,

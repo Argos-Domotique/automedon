@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import MeshPart
 
 from mangeoire.cotes import cotes
-from mangeoire.commun import ALUMINIUM, CONTREPLAQUE, DOUGLAS, FACES, FOIN, INOX, RESERVE
+from mangeoire.commun import ACIER, ALUMINIUM, CAOUTCHOUC, CONTREPLAQUE, DOUGLAS, FACES, FOIN, INOX, RESERVE
 from mangeoire.modele import Modele
 from mangeoire.piece import Piece
 
@@ -49,6 +49,8 @@ MATERIAUX = {
     CONTREPLAQUE: Rendu((0.72, 0.50, 0.28), 0.0, 0.70),
     ALUMINIUM: Rendu((0.60, 0.62, 0.64), 0.9, 0.40),
     INOX: Rendu((0.45, 0.46, 0.48), 1.0, 0.30),
+    ACIER: Rendu((0.38, 0.40, 0.42), 0.9, 0.50),
+    CAOUTCHOUC: Rendu((0.03, 0.03, 0.03), 0.0, 0.90),
     RESERVE: Rendu((0.80, 0.10, 0.05), 0.0, 0.90, opacite=0.35),
     FOIN: Rendu((0.42, 0.45, 0.12), 0.0, 0.95),
 }

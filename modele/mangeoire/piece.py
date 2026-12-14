@@ -27,16 +27,18 @@ class Piece:
     longueur_mm: int  # longueur de découpe
     locale: Part.Shape  # la forme dans son propre repère
     position: FreeCAD.Vector  # où son repère est posé dans le modèle (mm)
-    face: int = 0  # le volet dont elle suit l’ouverture ; 0 si elle est fixe
+    face: int = 0  # le volet dont elle suit l’ouverture ; 0 : aucun
     mouvement: tuple[Rotation, ...] = ()  # de fermé à ouvert, dans l’ordre
+    # Sans face, elle suit la direction : de −1 à 1, de butée à butée.
+    poids_kg: float | None = None  # celui du vendeur ; None : son volume et sa matière
 
     @property
     def forme(self) -> Part.Shape:
-        """La forme à sa place dans le modèle, toit fermé."""
+        """La forme à sa place dans le modèle, toit fermé, roues droites."""
         return self.forme_a(0)
 
     def pose(self, ouverture: float) -> FreeCAD.Placement:
-        """Où est son repère, de 0 (toit fermé) à 1 (ouvert)."""
+        """Où est son repère, de 0 (toit fermé) à 1 (ouvert), ou de −1 à 1 pour la direction."""
         pose = FreeCAD.Placement(self.position, FreeCAD.Rotation())
         for r in self.mouvement:
             pose = FreeCAD.Placement(FreeCAD.Vector(), FreeCAD.Rotation(r.axe, r.angle * ouverture), r.centre) * pose
@@ -104,7 +106,8 @@ class Collecte:
         self.compte: dict[str, int] = {}
 
     def ajouter(self, groupe, designation, materiau, section, longueur,
-                forme: Part.Shape, lieu="", face=0, mouvement: tuple[Rotation, ...] = ()) -> Piece:
+                forme: Part.Shape, lieu="", face=0, mouvement: tuple[Rotation, ...] = (),
+                poids_kg: float | None = None) -> Piece:
         """`forme` est déjà à sa place : le repère de la pièce est posé au coin
         bas de sa boîte englobante, ou au centre de sa première rotation si
         elle bouge (au millième de mm, pour un export stable)."""
@@ -116,7 +119,7 @@ class Collecte:
         locale = forme.copy()
         locale.translate(-position)
         piece = Piece(f"{cle} {self.compte[cle]}", groupe, designation, materiau, section,
-                      round(longueur), locale, position, face, mouvement)
+                      round(longueur), locale, position, face, mouvement, poids_kg)
         self.par_groupe[groupe].append(piece)
         return piece
 

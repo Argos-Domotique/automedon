@@ -4,7 +4,7 @@ Change une cote ci-dessous, puis relance la génération :
 
     freecadcmd modele/generer.py
 
-Toutes les cotes sont en millimètres entiers. Des cotes qui ne tiennent pas
+Toutes les cotes sont en millimètres entiers, les poids en kilos. Des cotes qui ne tiennent pas
 ensemble sont refusées avec un message qui dit quoi corriger.
 """
 
@@ -20,6 +20,12 @@ OUVERTURE_TROP_JUSTE = 410
 # Sous cette pente (degrés), l’eau traîne sur les volets et leurs ferrures
 # n’ont plus la place de se replier dessous.
 PENTE_VOLET_MINI = 8
+# Du pivot d’une roue avant au flanc de son pneu (mm).
+DEPORT_PIVOT = 50
+# Du pivot d’une roue avant à la traverse qui porte sa jambe : la chape et la jambe (mm).
+RECUL_TRAVERSE = 95
+# Les roues portent au moins une fois et demie le poids total.
+MARGE_ROUES = 1.5
 
 
 class ParametresIncoherents(ValueError):
@@ -105,6 +111,23 @@ class Parametres:
     energie_largeur: int = 180
     energie_hauteur: int = 230
 
+    # Les roues : gonflables, de taille 4.80/4.00-8, sur un axe de 20 mm
+    diametre_roue: int = 400
+    largeur_roue: int = 100
+    charge_roue: int = 150  # kg par roue, à exiger du vendeur
+    poids_roue: int = 4  # kg, pneu et jante
+    braquage: int = 30  # degrés de chaque côté, jusqu’à la butée
+    longueur_timon: int = 1300
+
+    # Le poids, foin compris
+    poids_maxi: int = 350
+    densite_douglas: int = 530  # kg/m³, sec à l’air
+    densite_contreplaque: int = 450  # kg/m³ : okoumé et peuplier ; tout okoumé, compter 500
+    densite_foin: int = 120  # kg/m³, le haut de la fourchette d’une petite botte
+    poids_quincaillerie: int = 10  # kg : vis, boulons, colle et lasure, qui ne sont pas dessinés
+    reserve_trappe: int = 1  # kg par case, à confirmer par choix-trappe
+    reserve_energie: int = 10  # kg, panneau, batterie et boîtier, à confirmer par choix-energie
+
     def __post_init__(self):
         _verifier_entiers(self)
         self._verifier_paroi()
@@ -115,6 +138,7 @@ class Parametres:
         self._verifier_arrondi()
         self._verifier_toit()
         self._verifier_energie()
+        self._verifier_roues()
 
     @property
     def interieur(self) -> int:
@@ -226,6 +250,27 @@ class Parametres:
     def cote_panneau(self) -> int:
         """Côté de la place du panneau solaire, entre les volets ouverts."""
         return self.centre - 40
+
+    # Le train roulant, compté depuis l’axe de la mangeoire.
+    @property
+    def retrait_roues(self) -> int:
+        """Des roues à l’extérieur : elles restent derrière l’eau des bacs."""
+        return self.point_bas + self.percage_fond + 10
+
+    @property
+    def essieu(self) -> int:
+        """De l’axe de la mangeoire à chaque essieu."""
+        return self.cote // 2 - self.retrait_roues - self.diametre_roue // 2
+
+    @property
+    def pivot_roue(self) -> int:
+        """De l’axe de la mangeoire au pivot d’une roue avant."""
+        return self.cote // 2 - self.retrait_roues - self.largeur_roue - DEPORT_PIVOT
+
+    @property
+    def flanc_traverse(self) -> int:
+        """Le côté extérieur de la traverse où se boulonnent les jambes."""
+        return self.pivot_roue - RECUL_TRAVERSE
 
     def _verifier_paroi(self) -> None:
         mini = 2 * self.peau_paroi + 20
@@ -344,6 +389,26 @@ class Parametres:
             raise ParametresIncoherents(
                 f"places de la batterie et du boîtier de {self.energie_hauteur} mm trop hautes pour le centre fixe : "
                 f"mettre energie_hauteur à au plus {maxi} mm")
+
+    def _verifier_roues(self) -> None:
+        mini = self.diametre_roue + 15
+        if self.dessous_chassis < mini:
+            raise ParametresIncoherents(
+                f"châssis à {self.dessous_chassis} mm trop bas pour des roues de {self.diametre_roue} mm : mettre "
+                f"dessous_chassis à au moins {mini} mm, ou diametre_roue à au plus {self.dessous_chassis - 15} mm")
+        if not 15 <= self.braquage <= 35:
+            raise ParametresIncoherents(
+                f"braquage de {self.braquage}° impossible : mettre braquage entre 15 et 35 degrés")
+        # Le coin extérieur d’une roue, au plus loin de son pivot.
+        if math.hypot(self.diametre_roue / 2, DEPORT_PIVOT + self.largeur_roue) > (
+                DEPORT_PIVOT + self.largeur_roue + self.retrait_roues):
+            raise ParametresIncoherents(
+                f"des roues de {self.diametre_roue} mm dépasseraient une fois braquées : réduire diametre_roue")
+        mini = self.centre // 2 + self.longeron_largeur
+        if self.flanc_traverse < mini:
+            raise ParametresIncoherents(
+                f"pas de place entre le centre fixe et les roues : mettre cote à au moins "
+                f"{self.cote + 2 * (mini - self.flanc_traverse)} mm, ou longueur_case plus grande")
 
 
 MANGEOIRE = Parametres()

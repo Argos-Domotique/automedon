@@ -1,6 +1,7 @@
 """La mangeoire : châssis, parois, bacs, centre fixe, cases, places réservées
 aux trappes et lesques, construits depuis les paramètres. Le toit et les places
-de l’énergie ont leur module (mangeoire/toit.py).
+de l’énergie ont leur module (mangeoire/toit.py), les roues et le timon aussi
+(mangeoire/roues.py).
 
 Repère (mm) : l’axe vertical de la mangeoire en x = y = 0, le sol en z = 0.
 Tout se répète sur les quatre faces par quarts de tour : une pièce de face se
@@ -31,6 +32,7 @@ from mangeoire.commun import (
     ALUMINIUM, BACS, CASES, CENTRE, CHASSIS, CONTREPLAQUE, DOUGLAS, FACES, FOIN, GROUPES, LESQUES, PAROIS, RESERVE,
     TRAPPES, poser, sur_face)
 from mangeoire.piece import Collecte, Piece, boite, profil_couche, profil_vertical
+from mangeoire.roues import roues
 from mangeoire.toit import toit
 from parametres import Parametres
 
@@ -59,10 +61,12 @@ class Modele:
     def groupe(self, groupe: str) -> list[Piece]:
         return [p for p in self.pieces if p.groupe == groupe]
 
-    def boite_englobante(self) -> FreeCAD.BoundBox:
+    def boite_englobante(self, sans: tuple[str, ...] = ()) -> FreeCAD.BoundBox:
+        """Celle de toute la mangeoire, sauf les groupes de `sans`."""
         b = FreeCAD.BoundBox()
         for piece in self.pieces:
-            b.add(piece.forme.BoundBox)
+            if piece.groupe not in sans:
+                b.add(piece.forme.BoundBox)
         return b
 
 
@@ -89,7 +93,7 @@ def _arrondir(p: Parametres, forme: Part.Shape, *plans) -> Part.Shape:
 
 def _chassis(p: Parametres, c: Collecte) -> None:
     """Un cadre de longerons au ras des parois, deux longerons sous le centre
-    fixe, et un poteau à chaque coin jusqu’au bord de recharge. Le poteau est
+    fixe, deux au droit des roues, et un poteau à chaque coin jusqu’au bord de recharge. Le poteau est
     coiffé de métal sur toute sa hauteur : il borde l’ouverture d’une face."""
     d, l, centre = p.cote / 2, p.longeron_largeur, p.centre / 2
     z = p.dessous_chassis, p.dessus_chassis
@@ -98,9 +102,9 @@ def _chassis(p: Parametres, c: Collecte) -> None:
         dehors = -d if y < 0 else d
         c.ajouter(CHASSIS, "Longeron", DOUGLAS, section, p.cote, _arrondir(
             p, boite(-d, d, y, y + l, *z), ("y", dehors), ("z", z[0]), ("x", -d), ("x", d)))
-    for x in (-d, -centre, centre - l, d - l):
+    for x in (-d, -p.flanc_traverse, -centre, centre - l, p.flanc_traverse - l, d - l):
         traverse = boite(x, x + l, -d + l, d - l, *z)
-        if x in (-d, d - l):  # les deux du milieu sont hors de portée
+        if x in (-d, d - l):  # celles du milieu sont hors de portée
             traverse = _arrondir(p, traverse, ("z", z[0]), ("x", -d), ("x", d))
         c.ajouter(CHASSIS, "Traverse", DOUGLAS, section, p.cote - 2 * l, traverse)
     e, t = p.epaisseur_paroi, p.protection
@@ -160,9 +164,9 @@ def _paroi(p: Parametres, c: Collecte, face: int) -> None:
 def _trous_du_fond(p: Parametres, u0: float, u1: float) -> list[float]:
     """Où percer le fond, en u : tous les 15 cm environ au point bas, sauf
     au-dessus des longerons du châssis, que l’eau mouillerait."""
-    l, centre, marge = p.longeron_largeur, p.centre / 2, p.percage_fond
+    l, centre, roue, marge = p.longeron_largeur, p.centre / 2, p.flanc_traverse, p.percage_fond
     libres, debut = [], max(u0, -p.cote / 2 + l)
-    for obstacle in (-centre, centre - l):
+    for obstacle in (-roue, -centre, centre - l, roue - l):
         libres.append((debut, min(obstacle, u1)))
         debut = obstacle + l
     libres.append((debut, u1))
@@ -298,4 +302,5 @@ def construire(p: Parametres) -> Modele:
         _centre(p, collecte, face)
         cases += _rangee(p, collecte, face)
     toit(p, collecte)
+    roues(p, collecte)
     return Modele(p, collecte.liste(), cases)

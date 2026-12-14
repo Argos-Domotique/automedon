@@ -136,3 +136,15 @@ def test_le_sommet_propose_suffit(trop, sens):
     propose = int(_refus(sommet=trop).rsplit(" mm", 1)[0].rsplit(" ", 1)[1])
     assert replace(MANGEOIRE, sommet=propose).sommet == propose
     _refus(sommet=propose - sens)
+
+
+@pytest.mark.parametrize("changements, attendus", [
+    ({"dessous_chassis": 410}, ("roues de 400 mm", "dessous_chassis à au moins 415 mm")),
+    ({"diametre_roue": 410}, ("diametre_roue à au plus 405 mm",)),
+    ({"braquage": 45}, ("braquage entre 15 et 35 degrés",)),
+    ({"braquage": 5}, ("braquage entre 15 et 35 degrés",)),
+])
+def test_un_train_roulant_impossible_est_refuse(changements, attendus):
+    message = _refus(**changements)
+    for attendu in attendus:
+        assert attendu in message, message

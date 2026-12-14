@@ -80,7 +80,8 @@ def test_aucune_piece_n_en_chevauche_une_autre(modele):
 
 
 def test_tout_tient_dans_150_cm_et_le_bord_de_recharge_est_a_165_cm(modele):
-    b = modele.boite_englobante()
+    """Le timon se retire une fois la mangeoire en place."""
+    b = modele.boite_englobante(sans=("Timon",))
     assert (b.XMin, b.XMax, b.YMin, b.YMax) == pytest.approx((-750, 750, -750, 750))
     for groupe in ("Parois", "Cases", "Centre fixe"):
         assert max(_bornes(p)[5] for p in modele.groupe(groupe)) == 1650, groupe
@@ -133,5 +134,5 @@ def test_d_autres_parametres_donnent_une_mangeoire_aussi_juste(changements, nomb
     assert len(m.cases) == len(m.groupe("Lesques")) == nombre
     assert cotes(p)["pas_case_mm"] == pas
     assert _chevauchements(m.pieces) == []
-    b = m.boite_englobante()
+    b = m.boite_englobante(sans=("Timon",))
     assert (b.XLength, b.YLength) == pytest.approx((p.cote, p.cote))

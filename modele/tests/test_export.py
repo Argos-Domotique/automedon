@@ -26,8 +26,8 @@ def test_un_noeud_par_groupe_et_par_piece(modele, document):
     scene = document["scenes"][document["scene"]]
     racines = [document["nodes"][i] for i in scene["nodes"]]
     assert [n["name"] for n in racines] == [
-        "Châssis", "Parois", "Bacs", "Centre fixe", "Cases", "Toit", "Places des trappes", "Places de l’énergie",
-        "Lesques"]
+        "Châssis", "Parois", "Bacs", "Centre fixe", "Cases", "Toit", "Roues", "Timon", "Places des trappes",
+        "Places de l’énergie", "Lesques"]
     for racine in racines:
         enfants = [document["nodes"][i]["name"] for i in racine["children"]]
         assert enfants == [p.nom for p in modele.groupe(racine["name"])]

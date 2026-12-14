@@ -8,9 +8,9 @@ import Part
 
 from parametres import Parametres
 
-CHASSIS, PAROIS, BACS, CENTRE, CASES, TOIT, TRAPPES, ENERGIE, LESQUES = GROUPES = (
-    "Châssis", "Parois", "Bacs", "Centre fixe", "Cases", "Toit", "Places des trappes", "Places de l’énergie",
-    "Lesques")
+CHASSIS, PAROIS, BACS, CENTRE, CASES, TOIT, ROUES, TIMON, TRAPPES, ENERGIE, LESQUES = GROUPES = (
+    "Châssis", "Parois", "Bacs", "Centre fixe", "Cases", "Toit", "Roues", "Timon", "Places des trappes",
+    "Places de l’énergie", "Lesques")
 # Ce que la vue 3D montre sans que ce soit une pièce à construire.
 HORS_STRUCTURE = (TRAPPES, ENERGIE, LESQUES)
 FACES = (1, 2, 3, 4)
@@ -19,6 +19,8 @@ DOUGLAS = "Douglas"
 CONTREPLAQUE = "Contreplaqué extérieur"
 ALUMINIUM = "Aluminium"
 INOX = "Acier inoxydable"
+ACIER = "Acier galvanisé"
+CAOUTCHOUC = "Caoutchouc"
 FOIN = "Foin"
 RESERVE = "Place réservée"  # un vide à garder, pas une pièce à acheter
 

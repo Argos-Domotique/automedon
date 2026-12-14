@@ -24,13 +24,18 @@ sys.path.insert(0, str(ICI))
 
 def main() -> int:
     try:
-        import parametres  # noqa: F401 — des cotes incohérentes sont refusées dès l’import
+        import parametres  # des cotes incohérentes sont refusées dès l’import
     except ValueError as erreur:
         sys.stderr.write(f"parametres.py : {erreur}\n")
         return 2
     from mangeoire.livrables import ecrire_livrables
 
-    for chemin in ecrire_livrables(SORTIE):
+    try:
+        chemins = ecrire_livrables(SORTIE)
+    except parametres.ParametresIncoherents as erreur:  # trop lourde
+        sys.stderr.write(f"parametres.py : {erreur}\n")
+        return 2
+    for chemin in chemins:
         sys.stderr.write(f"écrit {chemin.relative_to(ICI.parent)}\n")
     return 0
 

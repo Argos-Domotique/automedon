@@ -60,3 +60,10 @@ def test_des_parametres_incoherents_arretent_la_generation_sans_rien_ecrire(tmp_
     assert fini.returncode == 2
     assert "7 cases de 150 mm" in fini.stderr and "Traceback" not in fini.stderr
     assert not sortie.exists()
+
+
+def test_une_mangeoire_trop_lourde_arrete_la_generation_sans_rien_ecrire(tmp_path):
+    fini, sortie = _generer(tmp_path, "reserve_energie: int = 10", "reserve_energie: int = 60")
+    assert fini.returncode == 2
+    assert "350 kg" in fini.stderr and "Traceback" not in fini.stderr
+    assert not sortie.exists()

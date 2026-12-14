@@ -35,6 +35,11 @@
     "ouvert": 2314,
     "pente_degres": 10
   },
+  "roues": {
+    "diametre_mm": 400,
+    "largeur_mm": 100,
+    "braquage_degres": 30
+  },
   "places_energie_mm": {
     "panneau": {
       "longueur": 360,
@@ -51,5 +56,16 @@
       "largeur": 180,
       "hauteur": 230
     }
+  },
+  "poids_kg": {
+    "vide": 291,
+    "charge": 338,
+    "materiaux": 231,
+    "commerce": 26,
+    "reserve": 34,
+    "foin": 48,
+    "maxi": 350,
+    "roues_admissible": 600,
+    "roues_marge_pourcent": 77
   }
 }

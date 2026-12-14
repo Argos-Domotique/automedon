@@ -78,6 +78,16 @@ test('la Présentation dit ses limites : rien de construit, visite quotidienne, 
   assert.match(lu, /deux lesques par jour ne suffisent pas forcément[^.]*sans herbe/i);
 });
 
+test('la Présentation donne le poids à vide et chargé, et dit comment la déplacer', () => {
+  const lu = texte(principal(page('docs/mangeoire/presentation')));
+  const {poids_kg: poids} = JSON.parse(fs.readFileSync(path.join(BUILD, 'mangeoire/cotes.json'), 'utf8'));
+  assert.ok(poids.vide < poids.charge && poids.charge <= 350);
+  assert.ok(lu.includes(`Poids à vide environ ${poids.vide} kg`), lu);
+  assert.ok(lu.includes(`Poids chargé, avec ses 24 lesques environ ${poids.charge} kg`), lu);
+  assert.ok(lu.includes(`${poids.roues_admissible} kg, soit ${poids.roues_marge_pourcent} % de marge`), lu);
+  assert.match(lu, /plutôt vide, à 2 ou 3, sur un pré plat et sec/);
+});
+
 test('la page Vue 3D décrit chaque groupe du modèle et donne le jeu réel autour de la lesque', () => {
   const html = principal(page('docs/mangeoire/vue-3d'));
   const lu = texte(html);

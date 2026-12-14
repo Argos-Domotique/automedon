@@ -29,6 +29,8 @@ Des chevaux au pré sont nourris à la main, matin et soir, tous les jours : cou
 - **Lesque de 46 × 36 × 10 cm**, l’épaisseur étant estimée à l’œil par le propriétaire. On garde 6 cases de 15 cm par face : le foin gonfle une fois les cordes coupées.
 - **Structure en douglas et contreplaqué extérieur**, vissée et boulonnée, sans soudure ; métal sur les bords que les chevaux peuvent ronger.
 - **Quatre roues gonflables d’environ 40 cm**, l’avant dirigé par un timon amovible : de petites roues pivotantes s’enfonceraient dans l’herbe molle.
+- **Roues avant sur fusées pivotantes**, reliées par une barre et un palonnier, braquées de 30° au plus. Un essieu avant entier qui pivote au milieu aurait dépassé du carré une fois braqué. Des cales serrées sur les roues arrière plutôt qu’un frein : rien à régler ni à gripper dehors.
+- **Contreplaqué okoumé et peuplier (450 kg/m³)** : le modèle calcule environ 291 kg à vide et 338 kg chargée, réserve de 34 kg comprise pour les trappes et l’énergie. Un tout okoumé (500 kg/m³) ajouterait environ 11 kg et prendrait presque toute la marge.
 - **Toit en quatre volets**, un par rangée, autour du centre fixe.
 - **350 kg au plus, foin compris**, pour un déplacement à 2 ou 3 sur un pré plat et sec.
 - **Chevaux de 1,35 à 1,70 m au garrot, jusqu’à 900 kg.** Poneys, poulains et très grands chevaux de trait ne sont pas garantis.
@@ -57,7 +59,7 @@ Le terrain est en zone rouge d’un plan de prévention du risque inondation (PP
 - **Dimensions réelles d’une lesque**, surtout l’épaisseur des plus gonflées : à mesurer sur une dizaine de lesques avant `banc-essai`.
 - **Glissement du foin** sur le fond incliné du bac (`banc-essai`).
 - **Place du panneau solaire** : à 1,50 m, le centre fixe du toit ne fait qu’environ 40 × 40 cm. S’il ne suffit pas, le panneau va sur un volet ou sur un support à part (`choix-energie`).
-- **Roues** : largeur, charge admissible et frein, d’après le poids calculé par le modèle.
+- **Roues** : trouver un modèle de 400 × 100 mm, axe de 20 mm, donné pour 150 kg au moins, et des fusées à sa taille (liste d’achat).
 - **Mécanisme des trappes** (`choix-trappe`).
 - **Réponse de la mairie** sur la mangeoire mobile en zone inondable.
 
