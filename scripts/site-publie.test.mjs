@@ -1,0 +1,79 @@
+// Ce que le site construit montre au propriétaire.
+// (cd docs-site && npm run build) && node --test scripts/site-publie.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
+
+const DEPOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BUILD = path.join(DEPOT, 'docs-site/build');
+// Retirées du site, gardées dans le dépôt : les outils du projet s’en servent.
+const RETIREES = ['features', 'changelog', 'feuille-de-route', 'bugs', 'adr'];
+
+const page = (chemin) => fs.readFileSync(path.join(BUILD, chemin, 'index.html'), 'utf8');
+
+/** Texte lu à l’écran, sans balises ni variantes d’espaces. */
+function texte(html) {
+  return html
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x27;|&#39;/g, '’')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+/** Contenu propre à la page, hors menu et pied de page. */
+const principal = (html) => html.match(/<main[\s\S]*<\/main>/)[0];
+
+/** Chemins des pages publiées, lus dans le plan du site. */
+function pagesPubliees() {
+  const plan = fs.readFileSync(path.join(BUILD, 'sitemap.xml'), 'utf8');
+  return [...plan.matchAll(/<loc>https:\/\/[^/]+\/automedon\/([^<]*)<\/loc>/g)].map((m) => m[1]).sort();
+}
+
+test('le menu montre Accueil, La mangeoire, Glossaire et GitHub, et rien d’autre', () => {
+  const menu = page('').match(/<nav[^>]*class="[^"]*navbar[\s\S]*?<\/nav>/)[0];
+  const entrees = [...menu.matchAll(/<a[^>]*class="[^"]*navbar__link[^"]*"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(entrees.map((m) => texte(m[1]).trim()), ['Accueil', 'La mangeoire', 'Glossaire', 'GitHub']);
+});
+
+test('le site ne publie que l’accueil, La mangeoire et le glossaire', () => {
+  const autres = pagesPubliees().filter((p) => !/^$|^docs\/glossaire$|^docs\/mangeoire\//.test(p));
+  assert.deepEqual(autres, []);
+  assert.ok(pagesPubliees().includes('docs/mangeoire/presentation'));
+  for (const dossier of RETIREES) {
+    assert.ok(!fs.existsSync(path.join(BUILD, 'docs', dossier)), dossier);
+  }
+});
+
+test('les fichiers des pages retirées restent dans le dépôt', () => {
+  for (const dossier of RETIREES) {
+    const pages = fs.readdirSync(path.join(DEPOT, 'docs', dossier)).filter((f) => /\.mdx?$/.test(f));
+    assert.ok(pages.length > 0, dossier);
+  }
+});
+
+test('l’accueil ne montre ni changelog, ni bugs, ni feuille de route, et mène à la Présentation', () => {
+  const accueil = principal(page(''));
+  assert.doesNotMatch(texte(accueil), /changelog|bugs|feuille de route|dernières versions/i);
+  assert.match(accueil, /href="\/automedon\/docs\/mangeoire\/presentation"/);
+});
+
+test('la Présentation donne les dimensions, la réserve et les chevaux prévus', () => {
+  const lu = texte(principal(page('docs/mangeoire/presentation')));
+  for (const attendu of [/1,50 × 1,50 m/, /1,80 m/, /24 lesques/, /1,35 à 1,70 m au garrot/, /jusqu’à 900 kg/]) {
+    assert.match(lu, attendu);
+  }
+  const nonGarantis = lu.match(/[^.]*pas garanti[^.]*\./i)?.[0] ?? '';
+  for (const cheval of [/poneys/i, /poulains/i, /très grands chevaux de trait/i]) {
+    assert.match(nonGarantis, cheval);
+  }
+});
+
+test('la Présentation dit ses limites : rien de construit, visite quotidienne, ration à compléter', () => {
+  const lu = texte(principal(page('docs/mangeoire/presentation')));
+  assert.match(lu, /rien n’est encore construit/i);
+  assert.match(lu, /visite quotidienne/i);
+  assert.match(lu, /deux lesques par jour ne suffisent pas forcément[^.]*sans herbe/i);
+});
