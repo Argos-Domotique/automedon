@@ -4,16 +4,20 @@ Le modèle paramétrique de la mangeoire, en Python, piloté par FreeCAD, sur l�
 
 | Fichier | Rôle |
 | --- | --- |
-| `parametres.py` | **Le seul fichier de paramètres** : la lesque (à mesurer), le côté, les cases par face, les hauteurs, les épaisseurs de bois. Des cotes qui ne tiennent pas ensemble sont refusées, avec ce qu’il faut corriger. |
+| `parametres.py` | **Le seul fichier de paramètres** : la lesque (à mesurer), le côté, les cases par face, les hauteurs, le bac, les épaisseurs de bois et de métal. Des cotes qui ne tiennent pas ensemble sont refusées, avec ce qu’il faut corriger. |
 | `generer.py` | Script `freecadcmd` : régénère les livrables. |
-| `mangeoire/modele.py` | Construit la mangeoire : châssis, parois, centre fixe, cases en moulinet et lesques. |
+| `mangeoire/modele.py` | Construit la mangeoire : châssis, parois, bacs, centre fixe, cases en moulinet, places réservées aux trappes et lesques. |
 | `mangeoire/cotes.py` | Les cotes que le modèle publie, dont le jeu réel autour de la lesque. |
-| `mangeoire/piece.py` | Une pièce : forme FreeCAD et débit ; `Collecte` les range par groupe et les nomme. |
+| `mangeoire/piece.py` | Une pièce : forme FreeCAD (pavé ou profilé) et débit ; `Collecte` les range par groupe et les nomme. |
 | `mangeoire/export.py` | La vue 3D glTF binaire, déterministe ; un rendu par matériau (`MATERIAUX`). |
 | `mangeoire/livrables.py` | Écrit `mangeoire.glb` et `cotes.json`. |
 | `comparer_livrables.py` | Compare les livrables commités à une régénération : les `.glb` par ce qu’ils disent du modèle, à 2 mm près, le reste octet pour octet. |
 
 `pas_case` est un minimum : si la rangée a plus de place que n’en demandent ses cases, elles se la partagent. Passer de 6 à 5 cases les élargit donc de 150 à 180 mm.
+
+Le fond du bac, la lesque et la trappe se tiennent : `fond_arriere` + la hauteur de la lesque ne dépasse pas le bas de la place réservée à la trappe. Avec les cotes de départ il n’y a **aucune marge** (770 + 360 = 1130 mm) : une lesque mesurée plus haute demandera de baisser `fond_arriere` ou de monter `bord_recharge`.
+
+Les lesques et le groupe « Places des trappes » (matériau « Place réservée ») ne sont pas des pièces à construire : rien à acheter.
 
 ## Régénérer
 

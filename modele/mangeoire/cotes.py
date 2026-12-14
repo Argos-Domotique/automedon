@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from mangeoire.modele import FACES
 from parametres import Parametres
 
@@ -27,4 +29,11 @@ def cotes(p: Parametres) -> dict:
             "hauteur": p.hauteur_case - lesque.hauteur,
         },
         "place_trappe_mm": p.place_trappe,
+        "bac_mm": {
+            "bord": p.bord_bac,
+            "ouverture_tete": p.ouverture_tete,
+            "fond_avant": p.fond_avant,
+            "fond_arriere": p.fond_arriere,
+            "pente_degres": round(math.degrees(math.atan(p.pente_fond))),
+        },
     }

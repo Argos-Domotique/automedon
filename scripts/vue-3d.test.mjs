@@ -78,14 +78,20 @@ test('chaque case à cocher masque puis réaffiche son groupe', async () => {
   const {page, image} = await ouvrir();
   const cases = page.getByRole('checkbox');
   const noms = await page.locator('fieldset label').allTextContents();
-  assert.deepEqual(noms, ['Châssis', 'Parois', 'Centre fixe', 'Cases', 'Lesques']);
+  assert.deepEqual(noms, ['Châssis', 'Parois', 'Bacs', 'Centre fixe', 'Cases', 'Places des trappes', 'Lesques']);
   const plein = await image();
-  for (let i = 0; i < noms.length; i += 1) {
-    await cases.nth(i).uncheck();
-    assert.notEqual(await image(), plein, noms[i]);
-    await cases.nth(i).check();
-    assert.equal(await image(), plein, noms[i]);
-  }
+  const basculer = async (nom, avant) => {
+    const boite = cases.nth(noms.indexOf(nom));
+    await boite.uncheck();
+    assert.notEqual(await image(), avant, nom);
+    await boite.check();
+    assert.equal(await image(), avant, nom);
+  };
+  // Les parois cachent la place des trappes : la page dit de les masquer d’abord.
+  const cachee = 'Places des trappes';
+  for (const nom of noms.filter((n) => n !== cachee)) await basculer(nom, plein);
+  await cases.nth(noms.indexOf('Parois')).uncheck();
+  await basculer(cachee, await image());
 });
 
 test('au téléphone : un doigt tourne la vue, et les cases à cocher ne la cachent pas', async () => {

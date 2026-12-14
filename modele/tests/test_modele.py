@@ -9,6 +9,9 @@ from mangeoire.cotes import cotes
 from mangeoire.modele import construire
 from parametres import MANGEOIRE, Lesque
 
+# Ce que la vue 3D montre sans que ce soit une pièce à construire.
+HORS_STRUCTURE = ("Lesques", "Places des trappes")
+
 
 @pytest.fixture(scope="module")
 def modele():
@@ -50,7 +53,7 @@ def test_les_cases_sont_vides_de_toute_piece_sauf_leur_lesque(modele):
     import FreeCAD
     import Part
 
-    autres = [(p.nom, p.forme) for p in modele.pieces if p.groupe != "Lesques"]
+    autres = [(p.nom, p.forme) for p in modele.pieces if p.groupe not in HORS_STRUCTURE]
     for c in modele.cases:
         bas = c.z0 - MANGEOIRE.place_trappe
         libre = Part.makeBox(c.x1 - c.x0, c.y1 - c.y0, c.z1 - bas, FreeCAD.Vector(c.x0, c.y0, bas))
@@ -86,14 +89,14 @@ def test_tout_tient_dans_150_cm_et_le_bord_de_recharge_est_a_165_cm(modele):
 
 
 def test_les_parois_descendent_jusqu_a_la_place_de_la_trappe(modele):
-    """Sous 113 cm, la face est ouverte : c’est là que le cheval passe la tête."""
+    """Sous 113 cm, la paroi laisse place à l’ouverture pour la tête."""
     assert min(_bornes(p)[4] for p in modele.groupe("Parois")) == 1130
 
 
 def test_chaque_piece_tient_a_une_autre(modele):
-    """Aucune pièce ne flotte : hors lesques, toutes se touchent de proche en
+    """Aucune pièce ne flotte : hors foin et places réservées, toutes se touchent de proche en
     proche depuis le châssis."""
-    restent = {p.nom: p.forme for p in modele.pieces if p.groupe != "Lesques"}
+    restent = {p.nom: p.forme for p in modele.pieces if p.groupe not in HORS_STRUCTURE}
     a_voir = [restent.pop("Longeron 1")]
     while a_voir:
         a = a_voir.pop()

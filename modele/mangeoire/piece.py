@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import FreeCAD
@@ -30,6 +31,44 @@ class Piece:
 def boite(x0, x1, y0, y1, z0, z1) -> Part.Shape:
     """Un pavé donné par ses bornes (mm)."""
     return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, FreeCAD.Vector(x0, y0, z0))
+
+
+def _contour(sommets) -> Part.Wire:
+    """Un contour fermé dans le plan z = 0, depuis ses sommets (a, b) ou
+    (a, b, rayon) : un rayon arrondit le coin."""
+    points = [(FreeCAD.Vector(s[0], s[1], 0), s[2] if len(s) > 2 else 0) for s in sommets]
+    bouts = []  # par coin : où le contour y entre, par où il passe, où il en sort
+    for i, (coin, rayon) in enumerate(points):
+        avant = (points[i - 1][0] - coin).normalize()
+        apres = (points[(i + 1) % len(points)][0] - coin).normalize()
+        demi = avant.getAngle(apres) / 2
+        if rayon:
+            recul = rayon / math.tan(demi)
+            milieu = coin + (avant + apres).normalize() * (rayon / math.sin(demi) - rayon)
+            bouts.append((coin + avant * recul, milieu, coin + apres * recul))
+        else:
+            bouts.append((coin, None, coin))
+    aretes = []
+    for i, (entree, milieu, sortie) in enumerate(bouts):
+        if milieu is not None:
+            aretes.append(Part.Arc(entree, milieu, sortie).toShape())
+        aretes.append(Part.makeLine(sortie, bouts[(i + 1) % len(bouts)][0]))
+    return Part.Wire(aretes)
+
+
+def profil_vertical(sommets, z0, z1) -> Part.Shape:
+    """Un profilé debout : sa section, en (x, y), de z0 à z1."""
+    forme = Part.Face(_contour(sommets)).extrude(FreeCAD.Vector(0, 0, z1 - z0))
+    forme.translate(FreeCAD.Vector(0, 0, z0))
+    return forme
+
+
+def profil_couche(sommets, x0, x1) -> Part.Shape:
+    """Un profilé couché le long de x : sa section, en (y, z), de x0 à x1."""
+    forme = profil_vertical(sommets, x0, x1)
+    # Permutation circulaire des axes : (a, b, long) devient (y, z, x).
+    forme.transformShape(FreeCAD.Matrix(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0), True)
+    return forme
 
 
 class Collecte:

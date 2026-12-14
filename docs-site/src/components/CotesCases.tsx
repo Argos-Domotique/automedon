@@ -2,8 +2,7 @@ import type {ReactNode} from 'react';
 
 import cotes from '@site/static/mangeoire/cotes.json';
 
-// Espace insécable : le nombre ne se sépare pas de son unité.
-const cm = (mm: number) => `${(mm / 10).toLocaleString('fr-FR')}\u00a0cm`;
+import {cm} from './cm';
 
 /** Les cotes des cases et le jeu autour de la lesque, tels que le modèle les
  *  publie : le tableau ne peut pas contredire la vue 3D. */

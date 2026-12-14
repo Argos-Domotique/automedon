@@ -10,7 +10,13 @@ ensemble sont refusées avec un message qui dit quoi corriger.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, fields
+
+# Un cheval ne coince rien dans un trou de cette taille (mm).
+PERCAGE_MAXI = 25
+# Ouverture pour la tête jugée trop juste pour un comtois (ADR 0002).
+OUVERTURE_TROP_JUSTE = 410
 
 
 class ParametresIncoherents(ValueError):
@@ -60,6 +66,18 @@ class Parametres:
     place_trappe: int = 150  # réservée sous la case (hypothèse, voir choix-trappe)
     dessous_chassis: int = 420  # au-dessus de roues d’environ 400
 
+    # Le bac de chaque face, rentré sous les cases ; hauteurs depuis le sol, le
+    # fond mesuré sur son dessus, là où la lesque se pose.
+    bord_bac: int = 620
+    fond_avant: int = 520
+    fond_arriere: int = 770
+    epaisseur_fond: int = 15  # contreplaqué
+    percage_fond: int = 20  # diamètre des trous qui laissent passer l’eau
+
+    # Ce que les chevaux peuvent ronger : un profilé de métal, aux arêtes arrondies
+    protection: int = 2
+    arrondi: int = 10
+
     # Bois : une paroi est une ossature entre deux peaux de contreplaqué, lisse
     # des deux côtés pour que rien n’accroche le foin ni un cheval.
     peau_paroi: int = 10
@@ -75,6 +93,8 @@ class Parametres:
         self._verifier_rangees()
         self._verifier_lesque()
         self._verifier_hauteurs()
+        self._verifier_bac()
+        self._verifier_arrondi()
 
     @property
     def interieur(self) -> int:
@@ -112,6 +132,34 @@ class Parametres:
     def bas_paroi(self) -> int:
         """Aussi le haut de l’ouverture pour la tête."""
         return self.bas_case - self.place_trappe
+
+    @property
+    def ouverture_tete(self) -> int:
+        return self.bas_paroi - self.bord_bac
+
+    @property
+    def pente_fond(self) -> float:
+        return (self.fond_arriere - self.fond_avant) / self.longueur_case
+
+    @property
+    def epaisseur_fond_verticale(self) -> float:
+        """Le fond penche : mesuré d’aplomb, il est un peu plus épais."""
+        return self.epaisseur_fond * math.hypot(1, self.pente_fond)
+
+    def dessus_fond(self, v: float) -> float:
+        """Hauteur du fond à `v` de l’extérieur de la mangeoire."""
+        return self.fond_avant + (v - self.epaisseur_paroi) * self.pente_fond
+
+    @property
+    def point_bas(self) -> int:
+        """Où l’eau se rassemble, compté depuis l’extérieur : assez loin pour
+        tomber derrière le longeron du châssis, pas dessus."""
+        return max(self.longeron_largeur, self.epaisseur_paroi) + 10
+
+    @property
+    def haut_egouttoir(self) -> float:
+        """Le coin de bois qui renvoie l’eau du bord vers le point bas."""
+        return self.dessus_fond(self.point_bas) + 0.75 * (self.point_bas - self.epaisseur_paroi)
 
     def _verifier_paroi(self) -> None:
         mini = 2 * self.peau_paroi + 20
@@ -158,6 +206,46 @@ class Parametres:
             raise ParametresIncoherents(
                 f"bord de recharge à {self.bord_recharge} mm trop bas pour le châssis, la place de la trappe et "
                 f"les cases : mettre bord_recharge à au moins {mini} mm")
+
+    def _verifier_bac(self) -> None:
+        haut_lesque = self.fond_arriere + self.lesque.hauteur
+        if haut_lesque > self.bas_paroi:
+            raise ParametresIncoherents(
+                f"une lesque tombée, posée debout sur le fond du bac, monte à {haut_lesque} mm et empêche la trappe "
+                f"de se refermer (sa place commence à {self.bas_paroi} mm) : mettre fond_arriere à au plus "
+                f"{self.bas_paroi - self.lesque.hauteur} mm, ou bord_recharge à au moins "
+                f"{self.bord_recharge + haut_lesque - self.bas_paroi} mm")
+        mini = math.ceil(self.dessus_chassis + self.epaisseur_fond_verticale)
+        if self.fond_avant < mini:
+            raise ParametresIncoherents(
+                f"fond du bac à {self.fond_avant} mm devant, dans le châssis : mettre fond_avant à au moins {mini} mm")
+        # Un quart : en dessous, ni l’eau ni le foin ne descendent vers le cheval.
+        mini = self.fond_avant + math.ceil(self.longueur_case / 4)
+        if self.fond_arriere < mini:
+            raise ParametresIncoherents(
+                f"pente du fond du bac trop faible ({self.fond_avant} mm devant, {self.fond_arriere} mm derrière) : "
+                f"mettre fond_arriere à au moins {mini} mm")
+        mini = max(self.fond_avant + self.largeur_ossature, math.ceil(self.haut_egouttoir))
+        if self.bord_bac < mini:
+            raise ParametresIncoherents(
+                f"bord du bac à {self.bord_bac} mm, trop bas pour retenir le foin sur un fond à {self.fond_avant} mm : "
+                f"mettre bord_bac à au moins {mini} mm")
+        if self.ouverture_tete <= OUVERTURE_TROP_JUSTE:
+            raise ParametresIncoherents(
+                f"ouverture pour la tête de {self.ouverture_tete} mm, il en faut plus de {OUVERTURE_TROP_JUSTE} mm : "
+                f"mettre bord_bac à au plus {self.bas_paroi - OUVERTURE_TROP_JUSTE - 1} mm")
+        if self.percage_fond > PERCAGE_MAXI:
+            raise ParametresIncoherents(
+                f"trous de {self.percage_fond} mm dans le fond du bac : mettre percage_fond à au plus "
+                f"{PERCAGE_MAXI} mm, pour que rien ne s’y coince")
+
+    def _verifier_arrondi(self) -> None:
+        mini = self.protection + 1
+        maxi = min(self.epaisseur_paroi // 2, self.largeur_ossature) - 1
+        if not mini <= self.arrondi <= maxi:
+            raise ParametresIncoherents(
+                f"arrondi de {self.arrondi} mm impossible sur un bord de {self.epaisseur_paroi} mm couvert de "
+                f"{self.protection} mm de métal : mettre arrondi entre {mini} mm et {maxi} mm")
 
 
 MANGEOIRE = Parametres()

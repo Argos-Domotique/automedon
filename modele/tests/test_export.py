@@ -1,5 +1,6 @@
 """La vue 3D publiée sur le site."""
 
+import struct
 from dataclasses import replace
 
 import pytest
@@ -24,7 +25,8 @@ def document(modele):
 def test_un_noeud_par_groupe_et_par_piece(modele, document):
     scene = document["scenes"][document["scene"]]
     racines = [document["nodes"][i] for i in scene["nodes"]]
-    assert [n["name"] for n in racines] == ["Châssis", "Parois", "Centre fixe", "Cases", "Lesques"]
+    assert [n["name"] for n in racines] == [
+        "Châssis", "Parois", "Bacs", "Centre fixe", "Cases", "Places des trappes", "Lesques"]
     for racine in racines:
         enfants = [document["nodes"][i]["name"] for i in racine["children"]]
         assert enfants == [p.nom for p in modele.groupe(racine["name"])]
@@ -44,6 +46,26 @@ def test_en_metres_y_vers_le_haut(document):
 
 def test_la_scene_publie_les_cotes(document):
     assert document["scenes"][0]["extras"] == cotes(MANGEOIRE)
+
+
+def test_les_places_reservees_sont_translucides_et_elles_seules(document):
+    """Elles montrent un vide à garder, pas une pièce."""
+    translucides = {m["name"] for m in document["materials"] if m.get("alphaMode") == "BLEND"}
+    assert translucides == {"Place réservée"}
+    assert all(m["pbrMetallicRoughness"]["baseColorFactor"][3] < 1
+               for m in document["materials"] if m["name"] in translucides)
+
+
+def test_les_faces_des_pieces_regardent_dehors(modele):
+    """Une pièce aux triangles retournés serait invisible dans la vue 3D."""
+    document, binaire = lire(glb(modele))
+    for maillage in document["meshes"]:
+        acces = document["accessors"][maillage["primitives"][0]["attributes"]["POSITION"]]
+        debut = document["bufferViews"][acces["bufferView"]]["byteOffset"]
+        s = list(struct.iter_unpack("<3f", binaire[debut:debut + 12 * acces["count"]]))
+        volume = sum(a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2])
+                     + a[2] * (b[0] * c[1] - b[1] * c[0]) for a, b, c in zip(s[::3], s[1::3], s[2::3]))
+        assert volume > 0, maillage["name"]
 
 
 def test_un_materiau_sans_rendu_est_refuse(modele):

@@ -90,3 +90,11 @@ test('la page Vue 3D décrit chaque groupe du modèle et donne le jeu réel auto
   assert.ok(lu.includes(`reste ${String(jeu).replace('.', ',')} cm de jeu`), lu);
   assert.match(lu, /Lesque \(à mesurer\)/);
 });
+
+test('la page Vue 3D donne les hauteurs du bac et la place de la trappe', () => {
+  const lu = texte(principal(page('docs/mangeoire/vue-3d')));
+  for (const attendu of [/Bord du bac, depuis le sol 62 cm/, /Ouverture pour la tête 51 cm/,
+    /Fond, côté cheval 52 cm/, /Fond, côté centre 77 cm/, /Place gardée pour chaque trappe 15 cm/]) {
+    assert.match(lu, attendu);
+  }
+});

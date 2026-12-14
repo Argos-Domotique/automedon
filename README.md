@@ -23,7 +23,7 @@ Le nom vient du grec *Αὐτομέδων* : Automédon est l’écuyer d’Achi
 
 ## Où en est le projet
 
-Rien n’est encore construit. Le modèle 3D montre déjà le châssis, les parois, le centre fixe et les 24 cases ([Vue 3D](https://argos-domotique.github.io/automedon/docs/mangeoire/vue-3d)) ; les bacs, le toit et les roues suivent. Pour changer une cote et tout régénérer : [`modele/README.md`](modele/README.md).
+Rien n’est encore construit. Le modèle 3D montre déjà le châssis, les parois, les quatre bacs, le centre fixe et les 24 cases ([Vue 3D](https://argos-domotique.github.io/automedon/docs/mangeoire/vue-3d)) ; le toit et les roues suivent. Pour changer une cote et tout régénérer : [`modele/README.md`](modele/README.md).
 
 ## La mangeoire en bref
 

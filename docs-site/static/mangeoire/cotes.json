@@ -22,5 +22,12 @@
     "longueur": 40,
     "hauteur": 10
   },
-  "place_trappe_mm": 150
+  "place_trappe_mm": 150,
+  "bac_mm": {
+    "bord": 620,
+    "ouverture_tete": 510,
+    "fond_avant": 520,
+    "fond_arriere": 770,
+    "pente_degres": 27
+  }
 }

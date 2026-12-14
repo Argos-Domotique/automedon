@@ -81,3 +81,37 @@ def test_une_cote_nulle_negative_ou_non_entiere_est_refusee(nom, valeur):
 def test_une_lesque_sans_epaisseur_est_refusee():
     with pytest.raises(ParametresIncoherents, match="epaisseur"):
         Lesque(epaisseur=0)
+
+
+def test_les_cotes_du_bac_sont_celles_de_la_spec():
+    p = MANGEOIRE
+    assert (p.bord_bac, p.fond_avant, p.fond_arriere) == (620, 520, 770)
+    assert p.bas_paroi - p.bord_bac == 510
+
+
+def test_une_lesque_tombee_qui_bloquerait_la_trappe_est_refusee():
+    message = _refus(fond_arriere=780)
+    # 780 + 360 = 1140, la trappe commence à 1130.
+    for attendu in ("trappe", "1140 mm", "fond_arriere à au plus 770 mm", "bord_recharge à au moins 1660 mm"):
+        assert attendu in message, attendu
+    assert replace(MANGEOIRE, fond_arriere=780, bord_recharge=1660).fond_arriere == 780
+
+
+def test_une_lesque_plus_haute_doit_aussi_passer_sous_la_trappe():
+    message = _refus(lesque=Lesque(hauteur=380), hauteur_case=390)
+    assert "trappe" in message and "fond_arriere à au plus 730 mm" in message
+
+
+@pytest.mark.parametrize("changements, attendus", [
+    ({"fond_arriere": 600}, ("pente", "fond_arriere à au moins 645 mm")),
+    ({"fond_avant": 510}, ("châssis", "fond_avant à au moins")),
+    ({"bord_bac": 540}, ("bord du bac", "bord_bac à au moins 560 mm")),
+    ({"bord_bac": 720}, ("ouverture", "410 mm", "bord_bac à au plus 719 mm")),
+    ({"percage_fond": 40}, ("percage_fond", "25 mm")),
+    ({"arrondi": 2}, ("arrondi", "3 mm")),
+    ({"arrondi": 25}, ("arrondi", "24 mm")),
+])
+def test_un_bac_impossible_ou_dangereux_est_refuse(changements, attendus):
+    message = _refus(**changements)
+    for attendu in attendus:
+        assert attendu in message, message

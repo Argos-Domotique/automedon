@@ -15,20 +15,27 @@ import struct
 from array import array
 from dataclasses import dataclass
 
+import MeshPart
+
 from mangeoire.cotes import cotes
-from mangeoire.modele import CONTREPLAQUE, DOUGLAS, FOIN, Modele
+from mangeoire.modele import ALUMINIUM, CONTREPLAQUE, DOUGLAS, FOIN, RESERVE, Modele
 from mangeoire.piece import Piece
 
 TOLERANCE_MAILLAGE = 0.2  # écart de corde de la triangulation (mm)
+# Entre deux facettes d’un arrondi (radians). Sans cette borne, FreeCAD découpe
+# chaque quart de tour en 16 : le fichier décuple pour des arrondis de 10 mm.
+ANGLE_MAILLAGE = 0.4
 DECIMALES = 4  # en mètres : au dixième de millimètre
 
 
 @dataclass(frozen=True)
 class Rendu:
-    """L’aspect d’un matériau réel : couleur (RVB linéaire) et brillance."""
+    """L’aspect d’un matériau réel : couleur (RVB linéaire), brillance et
+    opacité (moins de 1 : on voit au travers)."""
     couleur: tuple[float, float, float]
     metal: float
     rugosite: float
+    opacite: float = 1.0
 
 
 # Un rendu par matériau du modèle, sans couleur par défaut : un nouveau
@@ -36,6 +43,8 @@ class Rendu:
 MATERIAUX = {
     DOUGLAS: Rendu((0.50, 0.24, 0.11), 0.0, 0.75),
     CONTREPLAQUE: Rendu((0.72, 0.50, 0.28), 0.0, 0.70),
+    ALUMINIUM: Rendu((0.60, 0.62, 0.64), 0.9, 0.40),
+    RESERVE: Rendu((0.80, 0.10, 0.05), 0.0, 0.90, opacite=0.35),
     FOIN: Rendu((0.42, 0.45, 0.12), 0.0, 0.95),
 }
 
@@ -44,11 +53,14 @@ def _materiau(nom: str) -> dict:
     if nom not in MATERIAUX:
         raise KeyError(f"matériau sans rendu dans la vue 3D : {nom!r} ; l’ajouter à export.MATERIAUX")
     rendu = MATERIAUX[nom]
-    return {"name": nom, "pbrMetallicRoughness": {
-        "baseColorFactor": [*rendu.couleur, 1.0],
+    materiau = {"name": nom, "pbrMetallicRoughness": {
+        "baseColorFactor": [*rendu.couleur, rendu.opacite],
         "metallicFactor": rendu.metal,
         "roughnessFactor": rendu.rugosite,
     }}
+    if rendu.opacite < 1:
+        materiau["alphaMode"] = "BLEND"
+    return materiau
 
 
 def _sommet(v) -> tuple[float, float, float]:
@@ -59,7 +71,8 @@ def _sommet(v) -> tuple[float, float, float]:
 
 def _triangles(forme) -> tuple[array, array]:
     """Positions et normales à plat (un sommet par coin de triangle)."""
-    points, faces = forme.tessellate(TOLERANCE_MAILLAGE)
+    points, faces = MeshPart.meshFromShape(
+        Shape=forme, LinearDeflection=TOLERANCE_MAILLAGE, AngularDeflection=ANGLE_MAILLAGE, Relative=False).Topology
     sommets = [_sommet(p) for p in points]
     positions, normales = array("f"), array("f")
     for a, b, c in faces:
