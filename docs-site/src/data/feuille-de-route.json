@@ -1,0 +1,142 @@
+{
+  "versions": [
+    {
+      "version": null,
+      "titre": "Plans de la mangeoire",
+      "resume": "Le propriétaire voit sa mangeoire avant de la construire : un modèle piloté par un seul fichier de paramètres (taille d’une lesque, nombre de cases, côté du cube) donne la vue 3D,…",
+      "href": "/docs/feuille-de-route/plans-mangeoire",
+      "slug": "plans-mangeoire",
+      "etat": "ouvrable",
+      "attend": [],
+      "prochaine": true
+    },
+    {
+      "version": null,
+      "titre": "Choisir la trappe et son moteur",
+      "resume": "Le propriétaire sait comment chaque lesque tombe et quoi commander : un comparatif mène au choix de la trappe, de son verrou et de son moteur, sûrs pour les chevaux et économes en…",
+      "href": "/docs/feuille-de-route/choix-trappe",
+      "slug": "choix-trappe",
+      "etat": "bloquee",
+      "attend": [
+        {
+          "titre": "Plans de la mangeoire",
+          "href": "/docs/feuille-de-route/plans-mangeoire"
+        }
+      ],
+      "prochaine": false
+    },
+    {
+      "version": null,
+      "titre": "Choisir l’énergie et le boîtier",
+      "resume": "La mangeoire vit sans prise de courant : le panneau solaire, la batterie et la carte de commande sont choisis d’après la consommation des trappes et le soleil d’hiver, puis…",
+      "href": "/docs/feuille-de-route/choix-energie",
+      "slug": "choix-energie",
+      "etat": "bloquee",
+      "attend": [
+        {
+          "titre": "Choisir la trappe et son moteur",
+          "href": "/docs/feuille-de-route/choix-trappe"
+        }
+      ],
+      "prochaine": false
+    },
+    {
+      "version": null,
+      "titre": "Banc d’essai d’une face",
+      "resume": "Avant de construire la mangeoire entière, une seule face à l’échelle 1 prouve que de vraies lesques tombent à chaque fois, sans coincer, même avec du foin humide ou mal coupé. Les…",
+      "href": "/docs/feuille-de-route/banc-essai",
+      "slug": "banc-essai",
+      "etat": "bloquee",
+      "attend": [
+        {
+          "titre": "Choisir la trappe et son moteur",
+          "href": "/docs/feuille-de-route/choix-trappe"
+        },
+        {
+          "titre": "Choisir l’énergie et le boîtier",
+          "href": "/docs/feuille-de-route/choix-energie"
+        }
+      ],
+      "prochaine": false
+    },
+    {
+      "version": null,
+      "titre": "Guide de montage",
+      "resume": "Le propriétaire construit la mangeoire pas à pas, sur le site ou en PDF : chaque étape montre ses pièces, sa visserie, ses outils et une vue 3D de l’assemblage.",
+      "href": "/docs/feuille-de-route/guide-montage",
+      "slug": "guide-montage",
+      "etat": "bloquee",
+      "attend": [
+        {
+          "titre": "Choisir l’énergie et le boîtier",
+          "href": "/docs/feuille-de-route/choix-energie"
+        },
+        {
+          "titre": "Banc d’essai d’une face",
+          "href": "/docs/feuille-de-route/banc-essai"
+        }
+      ],
+      "prochaine": false
+    },
+    {
+      "version": null,
+      "titre": "Programme autonome",
+      "resume": "La mangeoire nourrit matin et soir sans internet : à deux heures fixes réglées par le propriétaire, une lesque tombe pour chaque cheval (de 1 à 4) ; le programme choisit les cases…",
+      "href": "/docs/feuille-de-route/programme-autonome",
+      "slug": "programme-autonome",
+      "etat": "bloquee",
+      "attend": [
+        {
+          "titre": "Choisir l’énergie et le boîtier",
+          "href": "/docs/feuille-de-route/choix-energie"
+        },
+        {
+          "titre": "Banc d’essai d’une face",
+          "href": "/docs/feuille-de-route/banc-essai"
+        }
+      ],
+      "prochaine": false
+    },
+    {
+      "version": null,
+      "titre": "Mise en service au pré",
+      "resume": "La mangeoire construite nourrit les chevaux au pré : elle tourne d’abord sous surveillance, le temps de vérifier que chaque cheval mange sa part sans être chassé et que le soleil…",
+      "href": "/docs/feuille-de-route/mise-en-service",
+      "slug": "mise-en-service",
+      "etat": "bloquee",
+      "attend": [
+        {
+          "titre": "Guide de montage",
+          "href": "/docs/feuille-de-route/guide-montage"
+        },
+        {
+          "titre": "Programme autonome",
+          "href": "/docs/feuille-de-route/programme-autonome"
+        }
+      ],
+      "prochaine": false
+    },
+    {
+      "version": null,
+      "titre": "Connexion à ArgOS",
+      "resume": "Depuis ArgOS, le propriétaire voit les repas servis et les jours restants, change les réglages et reçoit une alerte si une trappe se bloque ou si le foin manque. Sans réseau, la…",
+      "href": "/docs/feuille-de-route/connexion-argos",
+      "slug": "connexion-argos",
+      "etat": "bloquee",
+      "attend": [
+        {
+          "titre": "Mise en service au pré",
+          "href": "/docs/feuille-de-route/mise-en-service"
+        }
+      ],
+      "prochaine": false
+    }
+  ],
+  "plusTard": [
+    "Mangeoires plus grandes",
+    "Réglage des quantités",
+    "Attelage",
+    "Détection du foin restant",
+    "Caméra sur la mangeoire"
+  ]
+}

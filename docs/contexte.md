@@ -1,0 +1,56 @@
+# Contexte du projet
+
+**À lire en premier par tout agent qui travaille dans ce dépôt.** Pourquoi le projet existe, ce qui est décidé et pourquoi, ce qui reste ouvert.
+
+**Tenir ce fichier à jour.** Une décision qui change un choix ci-dessous met ce fichier à jour dans le même commit. Une décision remplacée reste citée avec ce qui l’a remplacée.
+
+**Dépôt public.** Ne jamais écrire ici l’adresse, les coordonnées, le numéro de parcelle ou toute donnée qui localise le terrain ou identifie son propriétaire.
+
+## Pourquoi ce projet
+
+Des chevaux au pré sont nourris à la main, matin et soir, tous les jours : couper les cordes d’une botte, séparer les lesques, en donner une à chaque cheval. Cela demande une présence constante. Automedon garde la coupe et le remplissage à la main, mais les regroupe en une recharge tous les quelques jours.
+
+## Décidé le 14 décembre 2026
+
+- **On part des lesques, pas des jours.** Une botte donne entre 10 et 15 lesques : la mangeoire se dimensionne en nombre de cases, et l’autonomie s’en déduit.
+- **Un cube à quatre faces.** Un cheval par face : ils mangent à angle droit et se gênent moins que côte à côte. Un cheval dominant peut quand même faire le tour : à observer à la mise en service.
+- **1,50 m de côté pour commencer**, soit 2,25 m². ~~2,20 m (4,84 m², 40 lesques)~~ : trop gros pour un premier essai. Le modèle est paramétrique, des tailles plus grandes viendront ensuite, toujours sous 5 m².
+- **Une lesque debout par case cloisonnée, sur un seul étage** ([ADR 0001](adr/0001-une-lesque-debout-par-case.md)).
+- **Les cordes sont coupées à la main.** Les couper automatiquement serait complexe, et une ficelle avalée est dangereuse pour un cheval.
+- **De 1 à 4 chevaux sans changer la mangeoire.** Le programme choisit les faces à ouvrir : avec 2 chevaux, deux faces opposées, puis les deux autres quand les premières sont vides.
+- **Deux repas à heures fixes**, matin et soir, une lesque par cheval. Le calcul de la ration et le réglage des quantités sont hors périmètre ; ils viendront peut-être avec un contrôleur.
+- **Déplacement à la main, à plusieurs**, dans le pré seulement. Les roues doivent porter la charge sur l’herbe et permettre de diriger la mangeoire.
+- **En cas de panne, les trappes restent fermées**, un voyant le signale et chaque trappe s’ouvre à la main.
+- **Autonome** : sans prise de courant ni internet. ArgOS lira l’état et changera les réglages plus tard ; sans lui, la mangeoire continue seule.
+
+## La réserve, en chiffres
+
+Hypothèses : parois de 5 cm, cases de 50 cm de long et 15 cm de large, une rangée le long de chaque face.
+
+| Côté du cube | Surface | Lesques | 4 chevaux | 2 chevaux |
+| --- | --- | --- | --- | --- |
+| **1,50 m** | **2,25 m²** | **24** | **3 jours** | **6 jours** |
+| 1,80 m | 3,24 m² | 32 | 4 jours | 8 jours |
+| 2,20 m | 4,84 m² | 40 | 5 jours | 10 jours |
+
+## Contraintes du terrain
+
+Le terrain est en zone rouge d’un plan de prévention du risque inondation (PPRi).
+
+- Sous 5 m² d’emprise, une construction est en général dispensée de formalité d’urbanisme, mais cette dispense ne lève pas les règles du PPRi, qui interdit par principe les constructions nouvelles.
+- La mangeoire reste donc un engin vraiment mobile : aucun ancrage, aucune dalle, déplacée avant une crue. Aucun texte trouvé ne tranche le cas d’une mangeoire sur roues : **à confirmer en mairie**.
+- L’électronique et la batterie sont placées en hauteur.
+
+## Ouvert à ce jour
+
+- **Dimensions réelles d’une lesque**, surtout l’épaisseur des plus gonflées : elles fixent le nombre de cases.
+- **Place du panneau solaire** : à 1,50 m, le centre fixe du toit ne fait qu’environ 40 × 40 cm. S’il ne suffit pas, le panneau va sur un volet ou sur un support à part (`choix-energie`).
+- **Roues** : diamètre, largeur, frein et direction, d’après le poids en charge.
+- **Mécanisme des trappes** (`choix-trappe`).
+- **Réponse de la mairie** sur la mangeoire mobile en zone inondable.
+
+## L’écosystème ArgOS
+
+Organisation GitHub **Argos-Domotique**, un dépôt par appareil : [ArgOS](https://github.com/Argos-Domotique/ArgOS) (la plateforme), [alektor](https://github.com/Argos-Domotique/alektor) (le poulailler), [thyra](https://github.com/Argos-Domotique/thyra) (la porte). Un appareil est **autonome** ; ArgOS le supervise et modifie ses réglages.
+
+Méthode : le pack `agents/`. Pas de SonarQube ni de suivi d’avancement HTML ; documentation Docusaurus sur GitHub Pages, comme alektor.
