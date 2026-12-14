@@ -11,6 +11,7 @@ import FreeCAD
 import Part
 import pytest
 
+from mangeoire.commun import HORS_STRUCTURE
 from mangeoire.cotes import cotes
 from mangeoire.modele import ALUMINIUM, construire
 from parametres import MANGEOIRE, Lesque
@@ -29,7 +30,7 @@ def modele():
 @pytest.fixture(scope="module")
 def solides(modele):
     """Tout ce qu’un cheval peut toucher : ni le foin, ni les places réservées."""
-    return [p for p in modele.pieces if p.groupe not in ("Lesques", "Places des trappes")]
+    return [p for p in modele.pieces if p.groupe not in HORS_STRUCTURE]
 
 
 def _pave(x0, x1, y0, y1, z0, z1):
@@ -115,7 +116,7 @@ def _trous(fond):
 def test_l_eau_s_ecoule_au_point_bas_et_tombe_jusqu_au_sol(changements):
     p = replace(MANGEOIRE, **changements)
     m = construire(p)
-    bacs = [x for x in m.pieces if x.groupe not in ("Lesques", "Places des trappes")]
+    bacs = [x for x in m.pieces if x.groupe not in HORS_STRUCTURE]
     fond = next(x for x in bacs if x.nom == "Fond du bac face 1 1").forme
     trous = _trous(fond)
     assert len(trous) >= 4

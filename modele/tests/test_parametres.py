@@ -115,3 +115,24 @@ def test_un_bac_impossible_ou_dangereux_est_refuse(changements, attendus):
     message = _refus(**changements)
     for attendu in attendus:
         assert attendu in message, message
+
+
+@pytest.mark.parametrize("changements, attendus", [
+    ({"panneau_volet": 9}, ("cloison", "volet de 11 mm", "cloison à au moins 15 mm")),
+    ({"sommet": 1760}, ("trop plat", "sommet à au moins")),
+    ({"sommet": 1900}, ("trop pointu", "sommet à au plus")),
+    ({"energie_longueur": 300}, ("batterie", "cote à au moins 1510 mm")),
+    ({"energie_largeur": 200}, ("boîtier", "cote à au moins 1530 mm")),
+    ({"energie_hauteur": 1200}, ("energie_hauteur à au plus 1120 mm",)),
+])
+def test_un_toit_impossible_est_refuse(changements, attendus):
+    message = _refus(**changements)
+    for attendu in attendus:
+        assert attendu in message, message
+
+
+@pytest.mark.parametrize("trop, sens", [(1760, 1), (1900, -1)])
+def test_le_sommet_propose_suffit(trop, sens):
+    propose = int(_refus(sommet=trop).rsplit(" mm", 1)[0].rsplit(" ", 1)[1])
+    assert replace(MANGEOIRE, sommet=propose).sommet == propose
+    _refus(sommet=propose - sens)

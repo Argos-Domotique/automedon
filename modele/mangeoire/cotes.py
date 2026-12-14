@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from mangeoire.modele import FACES
+from mangeoire.commun import FACES
 from parametres import Parametres
 
 
@@ -12,6 +12,7 @@ def cotes(p: Parametres) -> dict:
     """Le jeu est celui qui reste autour de la lesque, cloison déduite, les
     deux côtés réunis."""
     lesque = p.lesque
+    energie = {"longueur": p.energie_longueur, "largeur": p.energie_largeur, "hauteur": p.energie_hauteur}
     return {
         "cote_mm": p.cote,
         "centre_mm": p.centre,
@@ -35,5 +36,15 @@ def cotes(p: Parametres) -> dict:
             "fond_avant": p.fond_avant,
             "fond_arriere": p.fond_arriere,
             "pente_degres": round(math.degrees(math.atan(p.pente_fond))),
+        },
+        "toit_mm": {
+            "sommet": p.sommet,
+            "ouvert": round(p.sommet_ouvert),
+            "pente_degres": round(math.degrees(p.angle_volet)),
+        },
+        "places_energie_mm": {
+            "panneau": {"longueur": p.cote_panneau, "largeur": p.cote_panneau, "hauteur": p.place_panneau},
+            "batterie": energie,
+            "boitier": energie,
         },
     }

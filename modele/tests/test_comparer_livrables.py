@@ -72,6 +72,27 @@ def test_une_texture_differente_est_un_ecart():
     assert ecarts and "Maille" in ecarts[0]
 
 
+def _avec_animation(valeur: float) -> tuple[dict, bytes]:
+    """La même pièce, qui glisse jusqu’à `valeur` en une seconde."""
+    document, binaire = _document(image=b"")
+    del document["images"]
+    for valeurs, type_ in (((0.0, 1.0), "SCALAR"), ((0.0, 0.0, 0.0, valeur, 0.0, 0.0), "VEC3")):
+        octets = struct.pack(f"<{len(valeurs)}f", *valeurs)
+        document["bufferViews"].append({"buffer": 0, "byteOffset": len(binaire), "byteLength": len(octets)})
+        document["accessors"].append({"bufferView": len(document["bufferViews"]) - 1, "componentType": 5126,
+                                      "count": 2, "type": type_})
+        binaire += octets
+    document["animations"] = [{"name": "Ouvrir", "samplers": [{"input": 2, "output": 3}],
+                               "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}]}]
+    return document, binaire
+
+
+def test_un_mouvement_different_est_un_ecart():
+    assert _ecarts(_avec_animation(0.5), _avec_animation(0.50001)) == []
+    ecarts = _ecarts(_avec_animation(0.5), _avec_animation(0.6))
+    assert ecarts and "Ouvrir" in ecarts[0]
+
+
 def test_un_fichier_qui_n_est_pas_un_glb_se_compare_octet_pour_octet(tmp_path):
     commites, regeneres = tmp_path / "commites", tmp_path / "regeneres"
     for dossier in (commites, regeneres):

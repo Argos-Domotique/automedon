@@ -12,16 +12,23 @@ type Props = {src: string};
 // espaces (le chargeur les remplace par « _ » dans le nom du nœud).
 type Groupe = {nom: string; libelle: string; visible: boolean};
 
+// Durée de l’ouverture du toit (ms).
+const DUREE = 1500;
+
 /**
  * Vue 3D de la mangeoire, à faire tourner (glisser), zoomer (molette ou deux
  * doigts) et déplacer (clic droit ou deux doigts). Chaque nœud racine du glTF
- * est un groupe (Châssis, Parois, Cases…) que l’on affiche ou masque. Reprise
+ * est un groupe (Châssis, Parois, Cases…) que l’on affiche ou masque. Les
+ * animations du glTF, une par volet, ouvrent et ferment le toit. Reprise
  * de thyra, sans le choix du préréglage : la mangeoire n’en a qu’un.
  */
 function Visionneuse({url}: {url: string}): ReactNode {
   const canevas = useRef<HTMLCanvasElement>(null);
   const racines = useRef(new Map<string, {visible: boolean}>());
   const rendre = useRef<() => void>(() => {});
+  // Mène le toit jusqu’à ouvert (1) ou fermé (0).
+  const bouger = useRef<(cible: number) => void>(() => {});
+  const [ouvert, setOuvert] = useState(false);
   const [groupes, setGroupes] = useState<Groupe[]>([]);
   const [etat, setEtat] = useState<string | null>('Chargement de la vue 3D…');
 
@@ -30,6 +37,7 @@ function Visionneuse({url}: {url: string}): ReactNode {
     if (!element) return undefined;
     let abandon = false;
     let nettoyer = () => {};
+    let image = 0;
 
     (async () => {
       try {
@@ -52,8 +60,36 @@ function Visionneuse({url}: {url: string}): ReactNode {
         };
         racines.current = new Map(gltf.scene.children.map((n) => [n.name, n]));
         setGroupes(gltf.scene.children.map((n) => ({nom: n.name, libelle: libelle(n), visible: true})));
-        // D’assez haut pour voir les cases par le dessus ouvert.
-        const {centre, taille} = cadrer(vue, gltf.scene, [0.65, 0.75, 0.85], 1.2);
+        const melangeur = new THREE.AnimationMixer(gltf.scene);
+        const volets = gltf.animations.map((animation) => melangeur.clipAction(animation).play());
+        let ouverture = 0;
+        const poser = (valeur: number) => {
+          ouverture = valeur;
+          volets.forEach((volet) => {
+            volet.time = valeur * volet.getClip().duration;
+          });
+          melangeur.update(0);
+        };
+        bouger.current = (cible) => {
+          cancelAnimationFrame(image);
+          const depart = ouverture;
+          const duree = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 0
+            : DUREE * Math.abs(cible - depart);
+          const debut = performance.now();
+          const avancer = () => {
+            const part = duree ? Math.min(1, Math.max(0, (performance.now() - debut) / duree)) : 1;
+            poser(depart + (cible - depart) * part);
+            dessiner();
+            if (part < 1) image = requestAnimationFrame(avancer);
+          };
+          avancer();
+        };
+        // Cadrée toit ouvert, pour que les volets ne sortent pas de la vue, et
+        // d’assez haut pour voir alors les cases.
+        poser(1);
+        const {centre, taille} = cadrer(vue, gltf.scene, [0.65, 0.75, 0.85], 1.1);
+        poser(0);
         soleil.target.position.copy(centre);
         soleil.position.copy(centre).add(new THREE.Vector3(0.3, 1, 0.9).multiplyScalar(taille));
         setEtat(null);
@@ -65,6 +101,7 @@ function Visionneuse({url}: {url: string}): ReactNode {
 
     return () => {
       abandon = true;
+      cancelAnimationFrame(image);
       nettoyer();
     };
   }, [url]);
@@ -74,6 +111,11 @@ function Visionneuse({url}: {url: string}): ReactNode {
     if (noeud) noeud.visible = !visible;
     setGroupes((avant) => avant.map((g) => (g.nom === nom ? {...g, visible: !visible} : g)));
     requestAnimationFrame(() => rendre.current());
+  };
+
+  const basculerToit = () => {
+    bouger.current(ouvert ? 0 : 1);
+    setOuvert(!ouvert);
   };
 
   return (
@@ -88,6 +130,11 @@ function Visionneuse({url}: {url: string}): ReactNode {
             </label>
           ))}
         </fieldset>
+      )}
+      {groupes.length > 0 && (
+        <button type="button" className={`button button--primary ${styles.toit}`} onClick={basculerToit}>
+          {ouvert ? 'Fermer le toit' : 'Ouvrir le toit'}
+        </button>
       )}
       {etat && <div className={styles.etat}>{etat}</div>}
     </div>

@@ -10,6 +10,14 @@ import Part
 
 
 @dataclass(frozen=True)
+class Rotation:
+    """Un tour de `angle` degrés autour d’un axe du modèle."""
+    centre: FreeCAD.Vector
+    axe: FreeCAD.Vector
+    angle: float
+
+
+@dataclass(frozen=True)
 class Piece:
     nom: str  # unique dans le modèle, ex. « Cloison face 1 2 »
     groupe: str  # ce que la vue 3D affiche ou masque, ex. « Cases »
@@ -19,12 +27,27 @@ class Piece:
     longueur_mm: int  # longueur de découpe
     locale: Part.Shape  # la forme dans son propre repère
     position: FreeCAD.Vector  # où son repère est posé dans le modèle (mm)
+    face: int = 0  # le volet dont elle suit l’ouverture ; 0 si elle est fixe
+    mouvement: tuple[Rotation, ...] = ()  # de fermé à ouvert, dans l’ordre
 
     @property
     def forme(self) -> Part.Shape:
-        """La forme à sa place dans le modèle."""
+        """La forme à sa place dans le modèle, toit fermé."""
+        return self.forme_a(0)
+
+    def pose(self, ouverture: float) -> FreeCAD.Placement:
+        """Où est son repère, de 0 (toit fermé) à 1 (ouvert)."""
+        pose = FreeCAD.Placement(self.position, FreeCAD.Rotation())
+        for r in self.mouvement:
+            pose = FreeCAD.Placement(FreeCAD.Vector(), FreeCAD.Rotation(r.axe, r.angle * ouverture), r.centre) * pose
+        return pose
+
+    def forme_a(self, ouverture: float) -> Part.Shape:
         forme = self.locale.copy()
-        forme.translate(self.position)
+        if self.mouvement and ouverture:
+            forme.transformShape(self.pose(ouverture).toMatrix(), True)
+        else:
+            forme.translate(self.position)
         return forme
 
 
@@ -81,17 +104,19 @@ class Collecte:
         self.compte: dict[str, int] = {}
 
     def ajouter(self, groupe, designation, materiau, section, longueur,
-                forme: Part.Shape, lieu="") -> Piece:
+                forme: Part.Shape, lieu="", face=0, mouvement: tuple[Rotation, ...] = ()) -> Piece:
         """`forme` est déjà à sa place : le repère de la pièce est posé au coin
-        bas de sa boîte englobante (au millième de mm, pour un export stable)."""
+        bas de sa boîte englobante, ou au centre de sa première rotation si
+        elle bouge (au millième de mm, pour un export stable)."""
         cle = f"{designation} {lieu}".strip()
         self.compte[cle] = self.compte.get(cle, 0) + 1
         b = forme.BoundBox
-        position = FreeCAD.Vector(round(b.XMin, 3), round(b.YMin, 3), round(b.ZMin, 3))
+        coin = mouvement[0].centre if mouvement else FreeCAD.Vector(b.XMin, b.YMin, b.ZMin)
+        position = FreeCAD.Vector(*(round(c, 3) for c in coin))
         locale = forme.copy()
         locale.translate(-position)
         piece = Piece(f"{cle} {self.compte[cle]}", groupe, designation, materiau, section,
-                      round(longueur), locale, position)
+                      round(longueur), locale, position, face, mouvement)
         self.par_groupe[groupe].append(piece)
         return piece
 

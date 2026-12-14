@@ -5,12 +5,10 @@ from itertools import combinations
 
 import pytest
 
+from mangeoire.commun import HORS_STRUCTURE
 from mangeoire.cotes import cotes
 from mangeoire.modele import construire
 from parametres import MANGEOIRE, Lesque
-
-# Ce que la vue 3D montre sans que ce soit une pièce à construire.
-HORS_STRUCTURE = ("Lesques", "Places des trappes")
 
 
 @pytest.fixture(scope="module")

@@ -1,4 +1,4 @@
-// La Vue 3D se manipule à la souris et au doigt, et masque chaque groupe.
+// La Vue 3D se manipule à la souris et au doigt, masque chaque groupe et ouvre le toit.
 // (cd docs-site && npm run build) && node --test scripts/vue-3d.test.mjs
 // Navigateur : npx playwright install chromium, ou CHROMIUM=<exécutable déjà présent>.
 import assert from 'node:assert/strict';
@@ -51,7 +51,7 @@ async function ouvrir(options = {}) {
   /** Empreinte de ce que montre la vue, cases à cocher cachées, une fois l’image stable. */
   const image = async () => {
     await page.waitForTimeout(300);
-    const png = await canevas.screenshot({mask: [page.locator('fieldset')]});
+    const png = await canevas.screenshot({mask: [page.locator('fieldset'), page.getByRole('button', {name: /le toit$/})]});
     return createHash('sha256').update(png).digest('hex');
   };
   return {page, contexte, canevas, image, erreurs};
@@ -74,12 +74,39 @@ test('à la souris : glisser tourne la vue, la molette zoome', async () => {
   assert.deepEqual(erreurs, []);
 });
 
+/** Ouvre ou ferme le toit, et attend la fin du mouvement. */
+async function actionner(page, nom) {
+  await page.getByRole('button', {name: nom}).click();
+  await page.waitForTimeout(2000);
+}
+
+test('le bouton ouvre le toit, puis le referme', async () => {
+  const {page, image, erreurs} = await ouvrir();
+  const ferme = await image();
+  await actionner(page, 'Ouvrir le toit');
+  const ouvert = await image();
+  assert.notEqual(ouvert, ferme);
+  await actionner(page, 'Fermer le toit');
+  assert.equal(await image(), ferme);
+  await page.getByRole('button', {name: 'Ouvrir le toit'}).waitFor();
+  assert.deepEqual(erreurs, []);
+});
+
+test('sans animation si le lecteur n’en veut pas, le toit s’ouvre d’un coup', async () => {
+  const {page, image} = await ouvrir({reducedMotion: 'reduce'});
+  const ferme = await image();
+  await page.getByRole('button', {name: 'Ouvrir le toit'}).click();
+  const ouvert = await image();
+  assert.notEqual(ouvert, ferme);
+  assert.equal(await image(), ouvert);
+});
+
 test('chaque case à cocher masque puis réaffiche son groupe', async () => {
   const {page, image} = await ouvrir();
   const cases = page.getByRole('checkbox');
   const noms = await page.locator('fieldset label').allTextContents();
-  assert.deepEqual(noms, ['Châssis', 'Parois', 'Bacs', 'Centre fixe', 'Cases', 'Places des trappes', 'Lesques']);
-  const plein = await image();
+  assert.deepEqual(noms, ['Châssis', 'Parois', 'Bacs', 'Centre fixe', 'Cases', 'Toit', 'Places des trappes',
+    'Places de l’énergie', 'Lesques']);
   const basculer = async (nom, avant) => {
     const boite = cases.nth(noms.indexOf(nom));
     await boite.uncheck();
@@ -87,9 +114,13 @@ test('chaque case à cocher masque puis réaffiche son groupe', async () => {
     await boite.check();
     assert.equal(await image(), avant, nom);
   };
+  // Ouverts, les volets cachent la place du panneau ; fermés, les cases et les lesques.
+  const [cachee, dessus] = ['Places des trappes', 'Places de l’énergie'];
+  await basculer(dessus, await image());
+  await actionner(page, 'Ouvrir le toit');
+  const plein = await image();
+  for (const nom of noms.filter((n) => n !== cachee && n !== dessus)) await basculer(nom, plein);
   // Les parois cachent la place des trappes : la page dit de les masquer d’abord.
-  const cachee = 'Places des trappes';
-  for (const nom of noms.filter((n) => n !== cachee)) await basculer(nom, plein);
   await cases.nth(noms.indexOf('Parois')).uncheck();
   await basculer(cachee, await image());
 });

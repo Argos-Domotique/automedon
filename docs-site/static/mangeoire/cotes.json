@@ -29,5 +29,27 @@
     "fond_avant": 520,
     "fond_arriere": 770,
     "pente_degres": 27
+  },
+  "toit_mm": {
+    "sommet": 1800,
+    "ouvert": 2314,
+    "pente_degres": 10
+  },
+  "places_energie_mm": {
+    "panneau": {
+      "longueur": 360,
+      "largeur": 360,
+      "hauteur": 30
+    },
+    "batterie": {
+      "longueur": 280,
+      "largeur": 180,
+      "hauteur": 230
+    },
+    "boitier": {
+      "longueur": 280,
+      "largeur": 180,
+      "hauteur": 230
+    }
   }
 }

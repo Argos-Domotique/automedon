@@ -17,6 +17,9 @@ from dataclasses import dataclass, fields
 PERCAGE_MAXI = 25
 # Ouverture pour la tête jugée trop juste pour un comtois (ADR 0002).
 OUVERTURE_TROP_JUSTE = 410
+# Sous cette pente (degrés), l’eau traîne sur les volets et leurs ferrures
+# n’ont plus la place de se replier dessous.
+PENTE_VOLET_MINI = 8
 
 
 class ParametresIncoherents(ValueError):
@@ -87,6 +90,21 @@ class Parametres:
     panneau_centre: int = 15
     tasseau_centre: int = 40
 
+    # Le toit. Ouvert, un volet se tient debout à l’aplomb de la dernière
+    # cloison de la rangée voisine : il doit être plus mince qu’elle, sinon il
+    # couvrirait une case.
+    sommet: int = 1800  # toit fermé, panneau solaire compris
+    tole_volet: int = 2  # aluminium, roulée autour de l’axe de la charnière
+    panneau_volet: int = 6  # contreplaqué
+    jeu_volet: int = 1  # entre un volet et ce qu’il longe
+    appui_volet: int = 2  # ce qu’un volet fermé prend sur la cloison, à son bout
+
+    # Places réservées, à confirmer par choix-energie
+    place_panneau: int = 30  # épaisseur du panneau solaire, sur le chapeau
+    energie_longueur: int = 280  # la batterie, et autant pour le boîtier
+    energie_largeur: int = 180
+    energie_hauteur: int = 230
+
     def __post_init__(self):
         _verifier_entiers(self)
         self._verifier_paroi()
@@ -95,6 +113,8 @@ class Parametres:
         self._verifier_hauteurs()
         self._verifier_bac()
         self._verifier_arrondi()
+        self._verifier_toit()
+        self._verifier_energie()
 
     @property
     def interieur(self) -> int:
@@ -160,6 +180,52 @@ class Parametres:
     def haut_egouttoir(self) -> float:
         """Le coin de bois qui renvoie l’eau du bord vers le point bas."""
         return self.dessus_fond(self.point_bas) + 0.75 * (self.point_bas - self.epaisseur_paroi)
+
+    @property
+    def epaisseur_volet(self) -> int:
+        return self.tole_volet + self.panneau_volet
+
+    @property
+    def axe_volet(self) -> int:
+        """Hauteur de l’axe des charnières : dessous la place du panneau et le
+        chapeau bombé."""
+        return self.sommet - self.place_panneau - 20
+
+    @property
+    def portee_volet(self) -> float:
+        """De l’extérieur à l’axe des charnières, à plat."""
+        return (self.cote - self.centre) / 2 + self.jeu_volet + self.epaisseur_volet / 2
+
+    @property
+    def angle_volet(self) -> float:
+        """Pente d’un volet fermé (radians) : son dessous, au ras de
+        l’extérieur, se pose sur le bord de recharge."""
+        demi, monte = self.epaisseur_volet / 2, self.axe_volet - self.bord_recharge
+        return math.acos(demi / math.hypot(monte, self.portee_volet)) - math.atan2(self.portee_volet, monte)
+
+    def dessous_volet(self, v: float) -> float:
+        """Hauteur du dessous d’un volet fermé, à `v` de l’extérieur."""
+        a = self.angle_volet
+        return self.axe_volet - (self.portee_volet - v) * math.tan(a) - self.epaisseur_volet / 2 / math.cos(a)
+
+    @property
+    def sommet_ouvert(self) -> float:
+        a, demi = self.angle_volet, self.epaisseur_volet / 2
+        return self.axe_volet + (self.portee_volet + demi * math.sin(a)) / math.cos(a)
+
+    # La béquille d’un volet, ses distances depuis l’axe des charnières.
+    @property
+    def attache_bequille(self) -> int:
+        return round(0.235 * self.portee_volet)
+
+    @property
+    def longueur_bequille(self) -> int:
+        return round(0.54 * self.portee_volet)
+
+    @property
+    def cote_panneau(self) -> int:
+        """Côté de la place du panneau solaire, entre les volets ouverts."""
+        return self.centre - 40
 
     def _verifier_paroi(self) -> None:
         mini = 2 * self.peau_paroi + 20
@@ -246,6 +312,38 @@ class Parametres:
             raise ParametresIncoherents(
                 f"arrondi de {self.arrondi} mm impossible sur un bord de {self.epaisseur_paroi} mm couvert de "
                 f"{self.protection} mm de métal : mettre arrondi entre {mini} mm et {maxi} mm")
+
+    def _verifier_toit(self) -> None:
+        besoin = self.epaisseur_volet + 2 * self.jeu_volet + self.appui_volet
+        if self.cloison < besoin:
+            raise ParametresIncoherents(
+                f"cloison de {self.cloison} mm trop mince pour qu’un volet de {self.epaisseur_volet} mm se tienne "
+                f"ouvert au-dessus sans couvrir une case : mettre cloison à au moins {besoin} mm")
+        a, demi, fixe = math.radians(PENTE_VOLET_MINI), self.epaisseur_volet / 2, self.sommet - self.axe_volet
+        mini = math.ceil(self.bord_recharge + fixe + self.portee_volet * math.tan(a) + demi / math.cos(a))
+        if self.sommet < mini:
+            raise ParametresIncoherents(
+                f"toit trop plat avec un sommet à {self.sommet} mm : mettre sommet à au moins {mini} mm")
+        # Plus haut, la béquille serait trop debout pour tenir le volet au vent.
+        maxi = math.floor(self.bord_recharge + fixe + 0.85 * self.longueur_bequille - self.attache_bequille)
+        if self.sommet > maxi:
+            raise ParametresIncoherents(
+                f"toit trop pointu avec un sommet à {self.sommet} mm : mettre sommet à au plus {maxi} mm")
+
+    def _verifier_energie(self) -> None:
+        """Deux places côte à côte dans le centre fixe, entre ses tasseaux."""
+        mini = max(self.energie_longueur + 2 * (self.panneau_centre + self.tasseau_centre),
+                   2 * (self.energie_largeur + self.panneau_centre))
+        if self.centre < mini:
+            raise ParametresIncoherents(
+                f"centre fixe de {self.centre} mm trop petit pour la batterie et le boîtier, il en faut {mini} : "
+                f"réduire energie_longueur ou energie_largeur, ou mettre cote à au moins "
+                f"{self.cote + mini - self.centre} mm")
+        maxi = self.bord_recharge - self.dessus_chassis - 2 * self.panneau_centre
+        if self.energie_hauteur > maxi:
+            raise ParametresIncoherents(
+                f"places de la batterie et du boîtier de {self.energie_hauteur} mm trop hautes pour le centre fixe : "
+                f"mettre energie_hauteur à au plus {maxi} mm")
 
 
 MANGEOIRE = Parametres()

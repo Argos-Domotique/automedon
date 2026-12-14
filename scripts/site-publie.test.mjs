@@ -98,3 +98,11 @@ test('la page Vue 3D donne les hauteurs du bac et la place de la trappe', () => 
     assert.match(lu, attendu);
   }
 });
+
+test('la page Vue 3D donne les hauteurs du toit et les places de l’énergie', () => {
+  const lu = texte(principal(page('docs/mangeoire/vue-3d')));
+  for (const attendu of [/Hauteur, toit fermé 180 cm/, /Hauteur, volets ouverts 231,4 cm/,
+    /panneau solaire 36 × 36 × 3 cm/, /batterie 28 × 18 × 23 cm/, /boîtier 28 × 18 × 23 cm/]) {
+    assert.match(lu, attendu);
+  }
+});

@@ -7,7 +7,7 @@ pas une même forme en triangles de la même façon sous macOS (où l’on gén�
 sous Linux (la CI), même à version de FreeCAD égale. Un .glb se compare donc par
 ce qu’il dit du modèle : les nœuds et les données de chaque pièce, le nom et
 les matériaux de son mesh, la scène et ses étapes, les matériaux, les textures
-(octet pour octet), et la boîte englobante de chaque pièce à TOLERANCE_POSITION_M
+(octet pour octet), les animations image par image, et la boîte englobante de chaque pièce à TOLERANCE_POSITION_M
 près. Le nombre de sommets, l’agencement du buffer et le partage des meshes
 entre pièces, qui ne dépendent que de la tessellation, sont ignorés.
 
@@ -48,6 +48,14 @@ def _vue(document: dict, binaire: bytes, index: int) -> bytes:
     vue = document["bufferViews"][index]
     debut = vue.get("byteOffset", 0)
     return binaire[debut:debut + vue["byteLength"]]
+
+
+def _pistes(document: dict, binaire: bytes) -> list[tuple[str, bytes]]:
+    """Par animation, les instants et les valeurs de chacune de ses pistes."""
+    return [(animation.get("name", ""), b"".join(
+                _vue(document, binaire, document["accessors"][piste[bout]]["bufferView"])
+                for piste in animation["samplers"] for bout in ("input", "output")))
+            for animation in document.get("animations", [])]
 
 
 def _boite(document: dict, mesh: dict) -> list[float]:
@@ -95,6 +103,12 @@ def comparer_glb(commite: bytes, regenere: bytes) -> list[str]:
     for i, image in enumerate(doc_a.get("images", [])):
         if _vue(doc_a, bin_a, image["bufferView"]) != _vue(doc_b, bin_b, doc_b["images"][i]["bufferView"]):
             ecarts.append(f"texture « {image.get('name', i)} » : contenu différent")
+
+    for (nom, a), (_, b) in zip(_pistes(doc_a, bin_a), _pistes(doc_b, bin_b)):
+        # Arrondies par l’export : un dernier chiffre peut différer d’un système à l’autre.
+        a, b = ([v for v, in struct.iter_unpack("<f", octets)] for octets in (a, b))
+        if len(a) != len(b) or any(abs(x - y) > TOLERANCE_POSITION_M for x, y in zip(a, b)):
+            ecarts.append(f"animation « {nom} » : mouvement différent")
 
     for noeud_a, noeud_b in zip(doc_a.get("nodes", []), doc_b.get("nodes", [])):
         if "mesh" not in noeud_a:
