@@ -1,0 +1,30 @@
+"""Les cotes que le modèle publie (cotes.json, et la scène de la vue 3D)."""
+
+from __future__ import annotations
+
+from mangeoire.modele import FACES
+from parametres import Parametres
+
+
+def cotes(p: Parametres) -> dict:
+    """Le jeu est celui qui reste autour de la lesque, cloison déduite, les
+    deux côtés réunis."""
+    lesque = p.lesque
+    return {
+        "cote_mm": p.cote,
+        "centre_mm": p.centre,
+        "bord_recharge_mm": p.bord_recharge,
+        "cases": p.cases_par_face * len(FACES),
+        "cases_par_face": p.cases_par_face,
+        "pas_case_mm": p.pas_reel,
+        "cloison_mm": p.cloison,
+        "case_mm": {"longueur": p.longueur_case, "hauteur": p.hauteur_case, "largeur": p.largeur_case},
+        "lesque_mm": {"longueur": lesque.longueur, "hauteur": lesque.hauteur, "epaisseur": lesque.epaisseur},
+        "lesque_a_mesurer": lesque.a_mesurer,
+        "jeu_mm": {
+            "epaisseur": p.largeur_case - lesque.epaisseur,
+            "longueur": p.longueur_case - lesque.longueur,
+            "hauteur": p.hauteur_case - lesque.hauteur,
+        },
+        "place_trappe_mm": p.place_trappe,
+    }

@@ -1,0 +1,12 @@
+[project]
+name = "automedon-modele"
+version = "0.0.0"
+description = "Modèle FreeCAD paramétrique de la mangeoire Automedon"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

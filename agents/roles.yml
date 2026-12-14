@@ -38,6 +38,9 @@ roles:
   adr:
     paths:
       - docs/adr/
+  test-roots:
+    paths:
+      - modele/
   readme:
     paths:
       - README.md

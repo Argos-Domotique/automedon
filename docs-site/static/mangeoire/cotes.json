@@ -1,0 +1,26 @@
+{
+  "cote_mm": 1500,
+  "centre_mm": 400,
+  "bord_recharge_mm": 1650,
+  "cases": 24,
+  "cases_par_face": 6,
+  "pas_case_mm": 150,
+  "cloison_mm": 12,
+  "case_mm": {
+    "longueur": 500,
+    "hauteur": 370,
+    "largeur": 138
+  },
+  "lesque_mm": {
+    "longueur": 460,
+    "hauteur": 360,
+    "epaisseur": 100
+  },
+  "lesque_a_mesurer": true,
+  "jeu_mm": {
+    "epaisseur": 38,
+    "longueur": 40,
+    "hauteur": 10
+  },
+  "place_trappe_mm": 150
+}

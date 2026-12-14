@@ -19,7 +19,7 @@ function texte(html) {
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#x27;|&#39;/g, '’')
-    .replace(/&nbsp;/g, ' ')
+    .replace(/&nbsp;|\u00a0/g, ' ')
     .replace(/\s+/g, ' ');
 }
 
@@ -76,4 +76,17 @@ test('la Présentation dit ses limites : rien de construit, visite quotidienne, 
   assert.match(lu, /rien n’est encore construit/i);
   assert.match(lu, /visite quotidienne/i);
   assert.match(lu, /deux lesques par jour ne suffisent pas forcément[^.]*sans herbe/i);
+});
+
+test('la page Vue 3D décrit chaque groupe du modèle et donne le jeu réel autour de la lesque', () => {
+  const html = principal(page('docs/mangeoire/vue-3d'));
+  const lu = texte(html);
+  const octets = fs.readFileSync(path.join(BUILD, 'mangeoire/mangeoire.glb'));
+  const gltf = JSON.parse(octets.subarray(20, 20 + octets.readUInt32LE(12)).toString('utf8'));
+  const groupes = gltf.scenes[0].nodes.map((n) => gltf.nodes[n].name);
+  const decrits = [...html.matchAll(/<tr[^>]*><td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => texte(m[1]).trim());
+  assert.deepEqual(decrits, groupes);
+  const jeu = gltf.scenes[0].extras.jeu_mm.epaisseur / 10;
+  assert.ok(lu.includes(`reste ${String(jeu).replace('.', ',')} cm de jeu`), lu);
+  assert.match(lu, /Lesque \(à mesurer\)/);
 });

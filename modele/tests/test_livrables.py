@@ -1,0 +1,62 @@
+"""Les fichiers publiés avec le site, et la commande qui les régénère."""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from comparer_livrables import comparer_dossiers
+from mangeoire.livrables import ecrire_livrables
+
+DEPOT = Path(__file__).resolve().parents[2]
+COMMITES = DEPOT / "docs-site" / "static" / "mangeoire"
+LIVRABLES = ["cotes.json", "mangeoire.glb"]
+
+
+def test_deux_generations_donnent_les_memes_octets(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    assert sorted(c.name for c in ecrire_livrables(a)) == LIVRABLES
+    ecrire_livrables(b)
+    for nom in LIVRABLES:
+        assert (a / nom).read_bytes() == (b / nom).read_bytes()
+
+
+def test_les_livrables_commites_correspondent_au_modele(tmp_path):
+    """Le même contrôle que la CI."""
+    ecrire_livrables(tmp_path)
+    assert comparer_dossiers(COMMITES, tmp_path) == []
+
+
+def _freecadcmd() -> str:
+    """Celui qui lance ces tests, sinon celui du Python de FreeCAD."""
+    if "freecadcmd" in os.path.basename(sys.executable).lower():
+        return sys.executable
+    return os.path.join(sys.base_prefix, "bin", "freecadcmd")
+
+
+def _generer(tmp_path, avant: str, apres: str) -> tuple[subprocess.CompletedProcess, Path]:
+    """Lance generer.py dans une copie du dépôt, après avoir changé une ligne
+    de parametres.py et rien d’autre."""
+    ici = tmp_path / "modele"
+    shutil.copytree(DEPOT / "modele", ici, ignore=shutil.ignore_patterns(".venv", "tests", "__pycache__"))
+    fichier = ici / "parametres.py"
+    texte = fichier.read_text("utf-8")
+    assert texte.count(avant) == 1
+    fichier.write_text(texte.replace(avant, apres), "utf-8")
+    fini = subprocess.run([_freecadcmd(), str(ici / "generer.py")], capture_output=True, text=True, timeout=120)
+    return fini, tmp_path / "docs-site" / "static" / "mangeoire"
+
+
+def test_changer_le_fichier_de_parametres_suffit_a_changer_la_vue_3d(tmp_path):
+    fini, sortie = _generer(tmp_path, "cases_par_face: int = 6", "cases_par_face: int = 5")
+    assert fini.returncode == 0, fini.stderr
+    ecarts = comparer_dossiers(COMMITES, sortie)
+    assert any(e.startswith("mangeoire.glb") for e in ecarts)
+
+
+def test_des_parametres_incoherents_arretent_la_generation_sans_rien_ecrire(tmp_path):
+    fini, sortie = _generer(tmp_path, "cases_par_face: int = 6", "cases_par_face: int = 7")
+    assert fini.returncode == 2
+    assert "7 cases de 150 mm" in fini.stderr and "Traceback" not in fini.stderr
+    assert not sortie.exists()
