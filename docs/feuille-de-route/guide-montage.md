@@ -15,7 +15,7 @@ sidebar_position: 5
 
 **N° prévu.** Aucun (pas de Release).
 
-**Objectif.** Le propriétaire construit la mangeoire pas à pas, sur le site ou en PDF : chaque étape montre ses pièces, sa visserie, ses outils et une vue 3D de l’assemblage.
+**Objectif.** Le propriétaire construit la mangeoire entière pas à pas, sur le site ou en PDF : la première notice, limitée à la structure, est corrigée après le banc d’essai et complétée des trappes, de l’énergie et d’une vue 3D de l’assemblage à chaque étape.
 
 **Bloquée par.**
 

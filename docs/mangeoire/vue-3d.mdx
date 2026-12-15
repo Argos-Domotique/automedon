@@ -1,0 +1,63 @@
+---
+sidebar_position: 2
+title: Vue 3D
+---
+
+import CotesBac from '@site/src/components/CotesBac';
+import CotesCases from '@site/src/components/CotesCases';
+import CotesToit from '@site/src/components/CotesToit';
+import Vue3D from '@site/src/components/Vue3D';
+
+# Vue 3D
+
+La mangeoire sur ses roues, avec son timon et ses cales. Décochez « Timon » pour la voir comme elle reste au pré.
+
+- **À la souris** : glisser pour tourner, molette pour zoomer, clic droit pour déplacer.
+- **Au doigt** : un doigt pour tourner, deux doigts pour zoomer et déplacer.
+- **Le bouton « Ouvrir le toit »** lève les quatre volets, comme pour recharger, et les referme.
+- **Les cases à cocher** masquent un groupe de pièces : le toit pour voir les cases par le dessus, les parois pour voir de côté les lesques et la place des trappes, les lesques pour voir les cloisons.
+
+<Vue3D src="/mangeoire/mangeoire.glb" />
+
+## Ce que montre le modèle
+
+| Groupe | En bref |
+| --- | --- |
+| Châssis | Un cadre en douglas au-dessus des roues, et un poteau à chaque coin. |
+| Parois | Une ossature entre deux feuilles de contreplaqué, lisse des deux côtés. Dessous, la face reste ouverte pour la tête du cheval. |
+| Bacs | Un par face, sous les cases : un fond percé qui penche vers le cheval, un bord arrondi, sans barreaux. Une joue pleine ferme le bout du bac voisin. |
+| Centre fixe | Un caisson au milieu, du châssis jusqu’en haut : il tient les cases. |
+| Cases | Les cloisons de contreplaqué qui séparent les lesques. |
+| Toit | Quatre volets en pente, un par rangée, et un chapeau au milieu. Chaque volet a sa béquille et son verrou. |
+| Roues | Quatre roues gonflables de 40 cm. Celles de devant tournent de 30° de chaque côté, jusqu’à une butée ; celles de derrière sont bloquées par des cales. |
+| Timon | La barre qui dirige les roues avant. Elle se retire une fois la mangeoire en place. |
+| Places des trappes | En rouge translucide : le vide gardé sous chaque case pour sa trappe, qui reste à choisir. |
+| Places de l’énergie | En rouge translucide aussi : le vide gardé pour le panneau solaire sur le chapeau, et pour la batterie et le boîtier en haut du centre fixe, un caisson fermé que les chevaux n’atteignent pas. Ces pièces restent à choisir. |
+| Lesques | Une par case, debout, comme dans une mangeoire pleine. |
+
+Les quatre rangées tournent autour du centre comme les ailes d’un moulin : chacune s’arrête contre sa voisine.
+
+## Le bac
+
+<CotesBac />
+
+- **La lesque tombée ne gêne pas la trappe** : même debout tout au fond du bac, elle reste sous la place gardée, et la trappe peut se refermer.
+- **L’eau s’en va** par des trous au point bas du fond, trop petits pour un sabot.
+- **De l’aluminium aux arêtes arrondies** couvre les bords qu’un cheval peut ronger : le bord du bac, le tour de l’ouverture et les coins de la mangeoire.
+
+## Le toit
+
+<CotesToit />
+
+- **Un volet ouvert découvre les six cases de sa rangée**, quoi que fassent les trois autres. On peut les ouvrir dans n’importe quel ordre.
+- **Le vent ne le referme pas** : une béquille descend du volet jusqu’à la paroi, où une goupille la bloque dans les deux sens.
+- **Fermé, il est verrouillé** par un quart de tour.
+- **La pluie part vers l’extérieur** : l’eau qui passe entre deux volets tombe sur un bord en pente, jamais dans une case.
+
+Les volets sont minces, 8 mm, et se ferment à 1 mm près : ouverts, ils n’ont que l’épaisseur d’une cloison pour se tenir debout sans couvrir la rangée voisine. Ce jeu est à vérifier sur une vraie pièce avant de tout découper.
+
+## La place d’une lesque
+
+<CotesCases />
+
+Les dimensions de la lesque sont estimées à l’œil. Il faudra en mesurer une dizaine avant de construire : si les vraies sont plus épaisses, le nombre ou la largeur des cases changera.

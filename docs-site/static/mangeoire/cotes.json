@@ -1,0 +1,71 @@
+{
+  "cote_mm": 1500,
+  "centre_mm": 400,
+  "bord_recharge_mm": 1650,
+  "cases": 24,
+  "cases_par_face": 6,
+  "pas_case_mm": 150,
+  "cloison_mm": 12,
+  "case_mm": {
+    "longueur": 500,
+    "hauteur": 370,
+    "largeur": 138
+  },
+  "lesque_mm": {
+    "longueur": 460,
+    "hauteur": 360,
+    "epaisseur": 100
+  },
+  "lesque_a_mesurer": true,
+  "jeu_mm": {
+    "epaisseur": 38,
+    "longueur": 40,
+    "hauteur": 10
+  },
+  "place_trappe_mm": 150,
+  "bac_mm": {
+    "bord": 620,
+    "ouverture_tete": 510,
+    "fond_avant": 520,
+    "fond_arriere": 770,
+    "pente_degres": 27
+  },
+  "toit_mm": {
+    "sommet": 1800,
+    "ouvert": 2314,
+    "pente_degres": 10
+  },
+  "roues": {
+    "diametre_mm": 400,
+    "largeur_mm": 100,
+    "braquage_degres": 30
+  },
+  "places_energie_mm": {
+    "panneau": {
+      "longueur": 360,
+      "largeur": 360,
+      "hauteur": 30
+    },
+    "batterie": {
+      "longueur": 280,
+      "largeur": 180,
+      "hauteur": 230
+    },
+    "boitier": {
+      "longueur": 280,
+      "largeur": 180,
+      "hauteur": 230
+    }
+  },
+  "poids_kg": {
+    "vide": 291,
+    "charge": 338,
+    "materiaux": 231,
+    "commerce": 26,
+    "reserve": 34,
+    "foin": 48,
+    "maxi": 350,
+    "roues_admissible": 600,
+    "roues_marge_pourcent": 77
+  }
+}

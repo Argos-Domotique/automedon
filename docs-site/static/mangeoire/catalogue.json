@@ -1,0 +1,500 @@
+[
+  {
+    "reference": "VIS-6x100",
+    "designation": "Vis à bois à tête fraisée 6 × 100",
+    "cotes": [
+      {
+        "cote": "Diamètre",
+        "valeur": "6 mm"
+      },
+      {
+        "cote": "Longueur, tête comprise",
+        "valeur": "100 mm"
+      },
+      {
+        "cote": "Filetage",
+        "valeur": "sur 60 mm"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "fraisée, Ø 12 mm"
+      },
+      {
+        "cote": "Empreinte",
+        "valeur": "Torx T25"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "",
+    "recherche": "vis bois aggloméré tête fraisée 6x100 inox A2 Torx",
+    "article": "Vis à bois inox A2 6 × 100, tête fraisée, Torx T25",
+    "unite_achat": "lot de 30",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/vba-vis-bois-agglo-tete-fraisee-tf-torx-filetage-partiel-inox-a2-doc-8231/17691-vba-vis-bois-agglo-inox-a2-tete-fraisee-tf-6x100-filetee-sur-60-torx-t25.html"
+  },
+  {
+    "reference": "VIS-5x80",
+    "designation": "Vis à bois à tête fraisée 5 × 80",
+    "cotes": [
+      {
+        "cote": "Diamètre",
+        "valeur": "5 mm"
+      },
+      {
+        "cote": "Longueur, tête comprise",
+        "valeur": "80 mm"
+      },
+      {
+        "cote": "Filetage",
+        "valeur": "sur 50 mm"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "fraisée, Ø 10 mm"
+      },
+      {
+        "cote": "Empreinte",
+        "valeur": "Torx T25"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "",
+    "recherche": "vis bois aggloméré tête fraisée 5x80 inox A2 Torx",
+    "article": "Vis à bois inox A2 5 × 80, tête fraisée, Torx T25",
+    "unite_achat": "boîte de 100",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/vba-vis-bois-agglo-tete-fraisee-tf-torx-filetage-partiel-inox-a2-doc-8231/17681-vba-vis-bois-agglo-inox-a2-tete-fraisee-tf-5x80-filetee-sur-50-torx-t25.html"
+  },
+  {
+    "reference": "VIS-4x40",
+    "designation": "Vis à bois à tête fraisée 4 × 40",
+    "cotes": [
+      {
+        "cote": "Diamètre",
+        "valeur": "4 mm"
+      },
+      {
+        "cote": "Longueur, tête comprise",
+        "valeur": "40 mm"
+      },
+      {
+        "cote": "Filetage",
+        "valeur": "sur toute la longueur"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "fraisée, Ø 8 mm"
+      },
+      {
+        "cote": "Empreinte",
+        "valeur": "Torx T20"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "",
+    "recherche": "vis bois aggloméré tête fraisée 4x40 inox A2 Torx",
+    "article": "Vis à bois inox A2 4 × 40, tête fraisée, Torx T20",
+    "unite_achat": "boîte de 200",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/vba-vis-bois-agglo-tete-fraisee-tf-torx-filetage-total-inox-a2/391130-vba-vis-bois-agglo-tete-fraisee-tf-torx-t20-4x40-filetage-total-inox-a2.html"
+  },
+  {
+    "reference": "VIS-4x30",
+    "designation": "Vis à bois à tête fraisée 4 × 30",
+    "cotes": [
+      {
+        "cote": "Diamètre",
+        "valeur": "4 mm"
+      },
+      {
+        "cote": "Longueur, tête comprise",
+        "valeur": "30 mm"
+      },
+      {
+        "cote": "Filetage",
+        "valeur": "sur 18 mm"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "fraisée, Ø 8 mm"
+      },
+      {
+        "cote": "Empreinte",
+        "valeur": "Torx T20"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "",
+    "recherche": "vis bois aggloméré tête fraisée 4x30 inox A2 Torx",
+    "article": "Vis à bois inox A2 4 × 30, tête fraisée, Torx T20",
+    "unite_achat": "boîte de 200",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/vba-vis-bois-agglo-tete-fraisee-tf-torx-filetage-partiel-inox-a2-doc-8231/35012-vba-vis-bois-agglo-inox-a2-tete-fraisee-tf-4x30-filetee-sur-18-torx-t20.html"
+  },
+  {
+    "reference": "RIVET-4,8x10",
+    "designation": "Rivet aveugle à tête ronde Ø 4,8 × 10",
+    "cotes": [
+      {
+        "cote": "Diamètre du corps",
+        "valeur": "4,8 mm"
+      },
+      {
+        "cote": "Longueur du corps",
+        "valeur": "10 mm"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "ronde, Ø 9,5 mm"
+      },
+      {
+        "cote": "Épaisseur à serrer",
+        "valeur": "3 à 5 mm en tout"
+      },
+      {
+        "cote": "Perçage",
+        "valeur": "Ø 4,9 mm"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304), corps et tige",
+    "norme": "ISO 15983 (DIN 7337)",
+    "recherche": "rivet aveugle tout inox A2 4,8x10 tête ronde",
+    "article": "Rivet aveugle tout inox Ø 4,8 × 10",
+    "unite_achat": "lot de 30",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/rivet-aveugle-tete-ronde-standard-tout-inox-a2/37152-rivet-aveugle-tout-inox-trs-48x10.html"
+  },
+  {
+    "reference": "MASTIC-COLLE",
+    "designation": "Mastic-colle polymère en cartouche de 290 ml",
+    "cotes": [
+      {
+        "cote": "Contenance",
+        "valeur": "290 ml"
+      },
+      {
+        "cote": "Cordon",
+        "valeur": "environ 12 m, de 5 mm de large"
+      },
+      {
+        "cote": "Pose",
+        "valeur": "de 5 à 30 °C, au pistolet à cartouche"
+      },
+      {
+        "cote": "Usage",
+        "valeur": "intérieur et extérieur, résiste au gel"
+      }
+    ],
+    "matiere": "Polymère",
+    "norme": "",
+    "recherche": "mastic colle polymère MS extérieur cartouche 290 ml",
+    "article": "Mastic-colle polymère intérieur-extérieur, cartouche de 290 ml (12 m de cordon)",
+    "unite_achat": "cartouche",
+    "vendeur": "Brico Dépôt",
+    "lien": "https://www.bricodepot.fr/p/5059340615554/mastic-colle-polymere-interieur-exterieur-blanche-cartouche-290ml"
+  },
+  {
+    "reference": "CLE-CARRE-7",
+    "designation": "Clé à carré femelle de 7 mm",
+    "cotes": [
+      {
+        "cote": "Carré",
+        "valeur": "7 mm, en creux"
+      },
+      {
+        "cote": "Diamètre extérieur",
+        "valeur": "13 mm"
+      },
+      {
+        "cote": "Longueur",
+        "valeur": "73 mm"
+      }
+    ],
+    "matiere": "Acier zingué",
+    "norme": "",
+    "recherche": "clé carré femelle 7 mm",
+    "article": "Clé à carré femelle de 7 mm",
+    "unite_achat": "pièce",
+    "vendeur": "Bricozor",
+    "lien": "https://www.bricozor.com/cle-carre-femelle.html"
+  },
+  {
+    "reference": "BOULON-M10x140",
+    "designation": "Boulon à tête hexagonale M10 × 140, fileté en partie",
+    "cotes": [
+      {
+        "cote": "Filetage",
+        "valeur": "M10, pas de 1,5 mm"
+      },
+      {
+        "cote": "Longueur sous tête",
+        "valeur": "140 mm"
+      },
+      {
+        "cote": "Partie filetée",
+        "valeur": "32 mm"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "hexagonale, hauteur 6,4 mm ; clé de 16 (ISO) ou 17 (DIN)"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "ISO 4014 (DIN 931)",
+    "recherche": "vis tête hexagonale filetage partiel M10x140 inox A2 ISO 4014 DIN 931",
+    "article": "Boulon inox A2 M10 × 140",
+    "unite_achat": "lot de 5",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/corps-de-boulon-filetage-partiel-inox-a2-tete-hexagonale-th-din-931-iso-4014-din931iso4014vs4109vs0100/18511-corps-de-boulon-filetage-partiel-inox-a2-tete-hexagonale-th-m10x140.html"
+  },
+  {
+    "reference": "BOULON-M10x80",
+    "designation": "Boulon à tête hexagonale M10 × 80, fileté en partie",
+    "cotes": [
+      {
+        "cote": "Filetage",
+        "valeur": "M10, pas de 1,5 mm"
+      },
+      {
+        "cote": "Longueur sous tête",
+        "valeur": "80 mm"
+      },
+      {
+        "cote": "Partie filetée",
+        "valeur": "26 mm"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "hexagonale, hauteur 6,4 mm ; clé de 16 (ISO) ou 17 (DIN)"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "ISO 4014 (DIN 931)",
+    "recherche": "vis tête hexagonale filetage partiel M10x80 inox A2 ISO 4014 DIN 931",
+    "article": "Boulon inox A2 M10 × 80",
+    "unite_achat": "lot de 5",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/corps-de-boulon-filetage-partiel-inox-a2-tete-hexagonale-th-din-931-iso-4014-din931iso4014vs4109vs0100/18504-corps-de-boulon-filetage-partiel-inox-a2-tete-hexagonale-th-m10x80.html"
+  },
+  {
+    "reference": "VIS-M10x30",
+    "designation": "Vis à tête hexagonale M10 × 30, filetée en entier",
+    "cotes": [
+      {
+        "cote": "Filetage",
+        "valeur": "M10, pas de 1,5 mm"
+      },
+      {
+        "cote": "Longueur sous tête",
+        "valeur": "30 mm"
+      },
+      {
+        "cote": "Partie filetée",
+        "valeur": "toute la longueur"
+      },
+      {
+        "cote": "Tête",
+        "valeur": "hexagonale, hauteur 6,4 mm ; clé de 17 (DIN) ou 16 (ISO)"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "DIN 933 (ISO 4017)",
+    "recherche": "vis tête hexagonale filetage total M10x30 inox A2 DIN 933 ISO 4017",
+    "article": "Vis inox A2 M10 × 30, tête hexagonale",
+    "unite_achat": "lot de 10",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/vis-metaux-inox-a2-tete-hexagonale-th-din-933/18815-vis-metaux-inox-a2-tete-hexagonale-th-m10x30.html"
+  },
+  {
+    "reference": "ECROU-FREIN-M10",
+    "designation": "Écrou frein M10, à bague de nylon",
+    "cotes": [
+      {
+        "cote": "Filetage",
+        "valeur": "M10, pas de 1,5 mm"
+      },
+      {
+        "cote": "Hauteur",
+        "valeur": "10 mm"
+      },
+      {
+        "cote": "Clé",
+        "valeur": "17 mm"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304), bague en nylon",
+    "norme": "DIN 985",
+    "recherche": "écrou frein nylstop M10 inox A2 DIN 985",
+    "article": "Écrou frein inox A2 M10",
+    "unite_achat": "lot de 30",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/ecrou-frein-inox-a2-din-985/19836-ecrou-frein-inox-a2-m10-wax-lubrifie.html"
+  },
+  {
+    "reference": "RONDELLE-M10",
+    "designation": "Rondelle plate moyenne M10",
+    "cotes": [
+      {
+        "cote": "Trou",
+        "valeur": "Ø 10,5 mm"
+      },
+      {
+        "cote": "Extérieur",
+        "valeur": "Ø 22 mm"
+      },
+      {
+        "cote": "Épaisseur",
+        "valeur": "2 mm"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "NF E 25-513, série M",
+    "recherche": "rondelle plate moyenne M10 10,5x22x2 inox A2 NFE 25-513",
+    "article": "Rondelle plate inox A2 M10, Ø 22",
+    "unite_achat": "boîte de 100",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/rondelle-plate-m-inox-a2-nfe-25513vs-nfe25513-grade-c/36930-rondelle-plate-m10x22x2-m-inox-a2.html"
+  },
+  {
+    "reference": "ECROU-OREILLES-M10",
+    "designation": "Écrou à oreilles M10",
+    "cotes": [
+      {
+        "cote": "Filetage",
+        "valeur": "M10, pas de 1,5 mm"
+      },
+      {
+        "cote": "Serrage",
+        "valeur": "à la main, par ses deux ailes"
+      },
+      {
+        "cote": "Envergure",
+        "valeur": "non donnée par le vendeur : elle change d’un fabricant à l’autre"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "DIN 315 (non citée par le vendeur)",
+    "recherche": "écrou à oreilles papillon M10 inox A2 DIN 315",
+    "article": "Écrou à oreilles inox A2 M10",
+    "unite_achat": "lot de 10",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/ecrou-a-oreilles-inox-a2-forme-a-vs0100/19793-ecrou-oreilles-inox-a2-m10.html"
+  },
+  {
+    "reference": "ECROU-FREIN-M16",
+    "designation": "Écrou frein M16, à bague de nylon",
+    "cotes": [
+      {
+        "cote": "Filetage",
+        "valeur": "M16, pas de 2 mm"
+      },
+      {
+        "cote": "Hauteur",
+        "valeur": "16 mm"
+      },
+      {
+        "cote": "Clé",
+        "valeur": "24 mm"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304), bague en nylon",
+    "norme": "DIN 985",
+    "recherche": "écrou frein nylstop M16 inox A2 DIN 985",
+    "article": "Écrou frein inox A2 M16",
+    "unite_achat": "pièce",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/ecrou-frein-inox-a2-din-985/19840-ecrou-frein-inox-a2-m16.html"
+  },
+  {
+    "reference": "RONDELLE-M16",
+    "designation": "Rondelle plate moyenne M16",
+    "cotes": [
+      {
+        "cote": "Trou",
+        "valeur": "Ø 17 mm"
+      },
+      {
+        "cote": "Extérieur",
+        "valeur": "Ø 32 mm"
+      },
+      {
+        "cote": "Épaisseur",
+        "valeur": "3 mm"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "NF E 25-513, série M",
+    "recherche": "rondelle plate moyenne M16 17x32x3 inox A2 NFE 25-513",
+    "article": "Rondelle plate inox A2 M16, Ø 32",
+    "unite_achat": "lot de 5",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/rondelle-plate-m-inox-a2-nfe-25513vs-nfe25513-grade-c/19912-rondelle-plate-m16x32x3-m-inox-a2.html"
+  },
+  {
+    "reference": "GOUPILLE-BETA-2,5",
+    "designation": "Goupille bêta, fil de 2,5 mm",
+    "cotes": [
+      {
+        "cote": "Fil",
+        "valeur": "Ø 2,5 mm"
+      },
+      {
+        "cote": "Longueur",
+        "valeur": "53 mm"
+      },
+      {
+        "cote": "Largeur",
+        "valeur": "19 mm"
+      }
+    ],
+    "matiere": "Acier inoxydable A2 (304)",
+    "norme": "DIN 11024",
+    "recherche": "goupille bêta simple 2,5 mm inox A2 DIN 11024",
+    "article": "Goupille bêta inox A2, fil de 2,5 mm",
+    "unite_achat": "lot de 10",
+    "vendeur": "Vis Express",
+    "lien": "https://www.vis-express.fr/goupille-beta-inox-a2-din-11024/20309-goupille-beta-inox-a2-25.html"
+  },
+  {
+    "reference": "AEROSOL-GALVA",
+    "designation": "Aérosol de galvanisation à froid",
+    "cotes": [
+      {
+        "cote": "Contenance",
+        "valeur": "650 ml"
+      },
+      {
+        "cote": "Usage",
+        "valeur": "retouche de l’acier nu : coupes, perçages"
+      }
+    ],
+    "matiere": "Peinture à base de zinc",
+    "norme": "",
+    "recherche": "aérosol galvanisation à froid zinc brillant 650 ml",
+    "article": "Aérosol de galvanisation à froid",
+    "unite_achat": "aérosol",
+    "vendeur": "Le Métal",
+    "lien": "https://lemetal.fr/aerosol-galva-super-brillant.html"
+  },
+  {
+    "reference": "HUILE-DE-LIN",
+    "designation": "Huile de lin en bidon de 5 l",
+    "cotes": [
+      {
+        "cote": "Contenance",
+        "valeur": "5 l"
+      },
+      {
+        "cote": "Usage",
+        "valeur": "protection du bois contre l’humidité"
+      }
+    ],
+    "matiere": "Huile de lin",
+    "norme": "",
+    "recherche": "huile de lin protection bois 5 l",
+    "article": "Huile de lin, bidon de 5 l",
+    "unite_achat": "bidon de 5 l",
+    "vendeur": "Brico Dépôt",
+    "lien": "https://www.bricodepot.fr/p/3183942930509/huile-de-lin-entretien-protection-bois-carrelages-tomettes-5-l"
+  }
+]

@@ -1,0 +1,48 @@
+---
+sidebar_position: 4
+title: Liste d’achat
+---
+
+import TableauPieces from '@site/src/components/TableauPieces';
+
+# Liste d’achat
+
+Tout ce qu’il faut commander pour construire la mangeoire : les pièces, la quincaillerie et les outils. Chaque ligne mène à l’article chez un vendeur français, avec son prix TTC et la date où il a été relevé.
+
+:::warning[Ne commandez pas encore]
+
+La mangeoire est en projet. Attendez d’avoir mesuré de vraies lesques, et lisez [ce qu’il faut vérifier](#à-vérifier-avant-de-commander) : certains points peuvent changer des pièces chères.
+
+:::
+
+<TableauPieces src="/mangeoire/pieces.csv" modele="/mangeoire/mangeoire.glb" />
+
+[Télécharger la liste (CSV)](pathname:///mangeoire/pieces.csv)
+
+**Le bouton « Voir »** montre la pièce seule en 3D, que l’on tourne à la souris ou au doigt.
+
+**Les cotes pour découper et percer** chaque pièce sont sur les [plans](./plans), sous le même nom.
+
+**Le repère d’un article de quincaillerie** mène à sa fiche dans le [catalogue](./catalogue-de-quincaillerie) : ses cotes, sa matière et sa norme, pour l’acheter ailleurs s’il manque.
+
+## Ce qui n’est pas dans le total
+
+- **Les trappes, leurs moteurs, le panneau solaire, la batterie et le boîtier** restent à choisir. Ils sont dans la dernière partie de la liste, sans prix.
+- **Les outils** ont leur propre somme : vous en avez sûrement déjà une partie.
+- **La livraison** : il y a plus de dix vendeurs, comptez-la avant de commander.
+
+## À vérifier avant de commander
+
+- **Les fusées des roues avant**, les deux axes orientables qui portent les roues : aucun modèle à la bonne taille n’a été trouvé. Le total est donc partiel.
+- **Les roues** : leur moyeu fait 155 mm de long, plus que les 100 mm prévus. Ne coupez pas l’axe arrière avant d’avoir les roues en main.
+- **Le poids** : le contreplaqué de la liste est donné pour 500 kg/m³, un peu plus que le bois compté dans la [Présentation](./presentation). Avec lui, la mangeoire pleine atteint environ 350 kg, la limite : il ne reste aucune marge.
+- **Les verrous du toit** sont en zamak chromé, pas en inox, et demandent un trou de 22 mm. Surveillez la rouille la première année.
+
+## Lire les quantités
+
+- **Une barre ou une plaque s’achète entière**, et plusieurs pièces s’y découpent. Le prix est sur une seule ligne ; les autres disent avec quelle pièce elles sont achetées.
+- **Ce qui se vend coupé à la longueur** est compté avec 10 % de plus, pour les chutes.
+- **La quincaillerie** est comptée pour tout le montage, puis arrondie à la boîte.
+- **L’article n’est pas toujours à la cote exacte de la pièce** : certains bois sont à raboter ou à refendre, certains métaux à plier. C’est écrit sur la ligne.
+- **Une ligne sans prix** est surlignée et n’est jamais comptée à zéro.
+- **Les prix changent** : la date de chaque ligne dit de quand ils sont. Certains outils peuvent n’être disponibles qu’en magasin.

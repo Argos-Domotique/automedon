@@ -23,6 +23,22 @@ Des chevaux au pré sont nourris à la main, matin et soir, tous les jours : cou
 - **En cas de panne, les trappes restent fermées**, un voyant le signale et chaque trappe s’ouvre à la main.
 - **Autonome** : sans prise de courant ni internet. ArgOS lira l’état et changera les réglages plus tard ; sans lui, la mangeoire continue seule.
 
+## Décidé à l’ouverture de `plans-mangeoire` (14 décembre 2026)
+
+- **Un bac par face, rentré sous les cases**, sans barreaux, et un bord de recharge à 1,65 m ([ADR 0002](adr/0002-bac-rentre-sous-les-cases.md)). Le « cube » fait donc 1,50 × 1,50 m au sol et environ 1,80 m de haut, toit fermé.
+- **Lesque de 46 × 36 × 10 cm**, l’épaisseur étant estimée à l’œil par le propriétaire. On garde 6 cases de 15 cm par face : le foin gonfle une fois les cordes coupées.
+- **Structure en douglas et contreplaqué extérieur**, vissée et boulonnée, sans soudure ; métal sur les bords que les chevaux peuvent ronger.
+- **Quatre roues gonflables d’environ 40 cm**, l’avant dirigé par un timon amovible : de petites roues pivotantes s’enfonceraient dans l’herbe molle.
+- **Roues avant sur fusées pivotantes**, reliées par une barre et un palonnier, braquées de 30° au plus. Un essieu avant entier qui pivote au milieu aurait dépassé du carré une fois braqué. Des cales serrées sur les roues arrière plutôt qu’un frein : rien à régler ni à gripper dehors.
+- **Contreplaqué okoumé et peuplier (450 kg/m³)** : le modèle calcule environ 291 kg à vide et 338 kg chargée, réserve de 34 kg comprise pour les trappes et l’énergie. Un tout okoumé (500 kg/m³) ajouterait environ 11 kg et prendrait presque toute la marge.
+- **Liste d’achat aux prix tenus à la main**, datés, chez des vendeurs français (`modele/prix.csv`). Un article introuvable est signalé, jamais estimé ; les trappes, les moteurs et l’énergie sont « à choisir » et hors du total.
+- **Plans A3 tirés du modèle** : toutes les cotes et tous les trous de boulons s’y lisent. Les trous des vis à bois et des rivets se tracent au montage ; ceux des leviers de fusée attendent la fusée achetée.
+- **Une première notice de montage dès cette version** (ajoutée le 15 décembre 2026), avec une image par étape comme dans thyra : écrire l’ordre de montage peut révéler une pièce impossible à poser avant d’acheter. Elle sera reprise dans `guide-montage`, après le banc d’essai.
+- **Toit en quatre volets**, un par rangée, autour du centre fixe.
+- **350 kg au plus, foin compris**, pour un déplacement à 2 ou 3 sur un pré plat et sec.
+- **Chevaux de 1,35 à 1,70 m au garrot, jusqu’à 900 kg.** Poneys, poulains et très grands chevaux de trait ne sont pas garantis.
+- **Modèle et site repris de thyra** : FreeCAD piloté par Python, livrables vérifiés par la CI, et la même structure de site.
+
 ## La réserve, en chiffres
 
 Hypothèses : parois de 5 cm, cases de 50 cm de long et 15 cm de large, une rangée le long de chaque face.
@@ -43,9 +59,12 @@ Le terrain est en zone rouge d’un plan de prévention du risque inondation (PP
 
 ## Ouvert à ce jour
 
-- **Dimensions réelles d’une lesque**, surtout l’épaisseur des plus gonflées : elles fixent le nombre de cases.
+- **Dimensions réelles d’une lesque**, surtout l’épaisseur des plus gonflées : à mesurer sur une dizaine de lesques avant `banc-essai`.
+- **Glissement du foin** sur le fond incliné du bac (`banc-essai`).
 - **Place du panneau solaire** : à 1,50 m, le centre fixe du toit ne fait qu’environ 40 × 40 cm. S’il ne suffit pas, le panneau va sur un volet ou sur un support à part (`choix-energie`).
-- **Roues** : diamètre, largeur, frein et direction, d’après le poids en charge.
+- **Fusées des roues avant** : aucun modèle trouvé à la cote (axe de 20 mm, 185 mm de long). La ligne reste sans prix dans la liste d’achat, et le total partiel. À trouver, à faire tourner par un atelier, ou à redessiner.
+- **Moyeu des roues** : la roue retenue (400 × 85 mm, axe de 20 mm, 210 kg) a un moyeu de 155 mm, contre 100 mm dans le modèle. Les axes sont à revoir avant de couper quoi que ce soit.
+- **Poids du contreplaqué** : le panneau de la liste d’achat est donné pour 500 kg/m³, le modèle en compte 450. La mangeoire chargée passerait de 338 à 350 kg, sans marge : trouver plus léger ou gagner du poids ailleurs.
 - **Mécanisme des trappes** (`choix-trappe`).
 - **Réponse de la mairie** sur la mangeoire mobile en zone inondable.
 

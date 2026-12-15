@@ -1,58 +1,32 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 
-import BugsConnusAccueil from '../components/BugsConnusAccueil';
-import ChangelogListe from '../components/ChangelogListe';
-import FeuilleDeRouteAccueil from '../components/FeuilleDeRouteAccueil';
+import AnimationAccueil from '../components/AnimationAccueil';
+import Vue3D from '../components/Vue3D';
 import styles from './accueil.module.css';
 
+const MODELE = '/mangeoire/mangeoire.glb';
+
 export default function Home(): ReactNode {
-  const {siteConfig} = useDocusaurusContext();
   return (
-    <Layout title="Documentation" description={siteConfig.tagline}>
-      <main className={`container margin-vert--xl ${styles.page}`}>
-        <div className={styles.colonnes}>
-          <div className={styles.colonneGauche}>
-            <Heading as="h1">{siteConfig.title}</Heading>
-            <p>{siteConfig.tagline}</p>
-            <p className={styles.actions}>
-              <Link className="button button--primary button--lg" to="/docs/features/">
-                Features
-              </Link>
-              <Link className="button button--secondary button--lg" to="/docs/glossaire">
-                Glossaire
-              </Link>
-            </p>
-
-            <Heading as="h2" className={styles.sousTitre}>
-              Dernières versions
-            </Heading>
-            <ChangelogListe limite={3} />
-            <p className="margin-top--md">
-              <Link to="/docs/changelog/">Tout le changelog →</Link>
-            </p>
-
-            {/* data-readme : repères des captures README (capturer-*.mjs). */}
-            <section data-readme="bugs">
-              <Heading as="h2" className={styles.sousTitre}>
-                Bugs connus
-              </Heading>
-              <BugsConnusAccueil />
-              <p className="margin-top--md" data-readme="bugs-lien-sommaire">
-                <Link to="/docs/bugs/">Tous les bugs →</Link>
-              </p>
-            </section>
-          </div>
-
-          <aside className={styles.colonneDroite}>
-            <Heading as="h2">Feuille de route</Heading>
-            <p className={styles.intro}>Prochaines versions prévues.</p>
-            <FeuilleDeRouteAccueil />
-          </aside>
+    <Layout
+      title="Accueil"
+      description="Automedon, une mangeoire à foin automatique sur roues pour des chevaux au pré, à construire soi-même.">
+      <main className={`container margin-vert--lg ${styles.page}`}>
+        <AnimationAccueil src={MODELE} />
+        <div className={styles.titre}>
+          <Heading as="h1">Automedon</Heading>
+          <p className={styles.chapeau}>
+            Une mangeoire à foin automatique sur roues, à construire soi-même : matin et soir, elle
+            fait tomber une lesque par cheval.
+          </p>
         </div>
+        <Vue3D src={MODELE} seule />
+        <p>
+          <Link to="/docs/mangeoire/vue-3d">La page Vue 3D</Link>
+        </p>
       </main>
     </Layout>
   );
