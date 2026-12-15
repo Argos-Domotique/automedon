@@ -53,7 +53,7 @@ function Vue({url, garder}: {url: string; garder: Props['garder']}): ReactNode {
           return;
         }
         scene.add(copie);
-        cadrer(vue, copie, [0.55, 0.4, 0.75], 1.4);
+        cadrer(vue, copie, [0.55, 0.4, 0.75], 1.7);
         controles.autoRotate = true;
         controles.autoRotateSpeed = 3;
         renderer.setAnimationLoop(() => controles.update());

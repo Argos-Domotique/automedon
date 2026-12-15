@@ -59,7 +59,10 @@ MATERIAUX = {
 def _materiau(nom: str) -> dict:
     if nom not in MATERIAUX:
         raise KeyError(f"matériau sans rendu dans la vue 3D : {nom!r} ; l’ajouter à export.MATERIAUX")
-    rendu = MATERIAUX[nom]
+    return materiau_gltf(nom, MATERIAUX[nom])
+
+
+def materiau_gltf(nom: str, rendu: Rendu) -> dict:
     materiau = {"name": nom, "pbrMetallicRoughness": {
         "baseColorFactor": [*rendu.couleur, rendu.opacite],
         "metallicFactor": rendu.metal,
@@ -70,17 +73,17 @@ def _materiau(nom: str) -> dict:
     return materiau
 
 
-def _sommet(v) -> tuple[float, float, float]:
+def sommet(v, decimales: int = DECIMALES) -> tuple[float, float, float]:
     """FreeCAD (mm, z vers le haut) → glTF (m, y vers le haut)."""
-    return (round(v.x / 1000, DECIMALES) + 0.0, round(v.z / 1000, DECIMALES) + 0.0,
-            round(-v.y / 1000, DECIMALES) + 0.0)
+    return (round(v.x / 1000, decimales) + 0.0, round(v.z / 1000, decimales) + 0.0,
+            round(-v.y / 1000, decimales) + 0.0)
 
 
-def _triangles(forme) -> tuple[array, array]:
+def triangles(forme, decimales: int = DECIMALES) -> tuple[array, array]:
     """Positions et normales à plat (un sommet par coin de triangle)."""
     points, faces = MeshPart.meshFromShape(
         Shape=forme, LinearDeflection=TOLERANCE_MAILLAGE, AngularDeflection=ANGLE_MAILLAGE, Relative=False).Topology
-    sommets = [_sommet(p) for p in points]
+    sommets = [sommet(p, decimales) for p in points]
     positions, normales = array("f"), array("f")
     for a, b, c in faces:
         pa, pb, pc = sommets[a], sommets[b], sommets[c]
@@ -146,7 +149,7 @@ class Tampon:
             "nodes": noeuds,
             "meshes": maillages,
             "materials": materiaux,
-            "animations": animations,
+            **({"animations": animations} if animations else {}),  # glTF refuse une liste vide
             "accessors": self.accesseurs,
             "bufferViews": self.vues,
             "buffers": [{"byteLength": len(self.donnees)}],
@@ -181,7 +184,7 @@ def _animations(tampon: Tampon, mobiles: list[tuple[int, Piece]]) -> list[dict]:
                 if avant and sum(a * b for a, b in zip(q, avant)) < 0:
                     q = tuple(-c for c in q)  # q et −q disent la même rotation : garder le court chemin
                 avant = q
-                positions.extend(_sommet(pose.Base))
+                positions.extend(sommet(pose.Base))
                 rotations.extend(round(c, 6) + 0.0 for c in q)
             for chemin, valeurs, type_ in (("translation", positions, "VEC3"), ("rotation", rotations, "VEC4")):
                 canaux.append({"sampler": len(pistes), "target": {"node": noeud, "path": chemin}})
@@ -202,13 +205,13 @@ def glb(modele: Modele) -> bytes:
     for groupe in modele.groupes():
         enfants = []
         for piece in modele.groupe(groupe):
-            positions, normales = _triangles(piece.locale)
+            positions, normales = triangles(piece.locale)
             maillages.append({"name": piece.designation, "primitives": [{
                 "attributes": {"POSITION": tampon.ajouter(positions, avec_bornes=True),
                                "NORMAL": tampon.ajouter(normales)},
                 "material": noms.index(piece.materiau)}]})
             noeuds.append({"name": piece.nom, "mesh": len(maillages) - 1,
-                           "translation": list(_sommet(piece.position)),
+                           "translation": list(sommet(piece.position)),
                            "extras": _extras(piece)})
             enfants.append(len(noeuds) - 1)
             if piece.mouvement:

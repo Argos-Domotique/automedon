@@ -126,3 +126,17 @@ test('la Liste d’achat se télécharge en CSV et dit ce qui reste hors du tota
     assert.match(horsTotal, attendu);
   }
 });
+
+test('le catalogue donne une fiche complète par article de quincaillerie de la liste', () => {
+  const html = principal(page('docs/mangeoire/catalogue-de-quincaillerie'));
+  const liste = fs.readFileSync(path.join(BUILD, 'mangeoire/pieces.csv'), 'utf8').split('\n')
+    .map((l) => l.split(';')).filter((l) => l[0] === 'Quincaillerie').map((l) => l[11]);
+  assert.ok(liste.length > 10);
+  const fiches = new Map([...html.matchAll(/<section id="fiche-([^"]+)"[\s\S]*?<\/section>/g)].map((m) => [m[1], texte(m[0])]));
+  assert.deepEqual([...fiches.keys()], liste);
+  for (const [reference, lu] of fiches) {
+    for (const attendu of [/Cotes/, /Matière/, /Norme/, /Pour le chercher ailleurs/]) assert.match(lu, attendu, reference);
+  }
+  assert.match(fiches.get('ECROU-FREIN-M10'), /Norme DIN 985/);
+  assert.match(fiches.get('HUILE-DE-LIN'), /Norme Aucune/);
+});

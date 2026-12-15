@@ -1,4 +1,5 @@
 import {useState, type ReactNode} from 'react';
+import Link from '@docusaurus/Link';
 
 import Apercu3D from './Apercu3D';
 import stylesApercu from './apercu3D.module.css';
@@ -62,6 +63,15 @@ function vendeur(l: Ligne): ReactNode {
   );
 }
 
+/** Le repère d’un article de quincaillerie, qui mène à sa fiche. */
+function repere(l: Ligne): ReactNode {
+  return (
+    <Link to={`/docs/mangeoire/catalogue-de-quincaillerie#fiche-${l.reference}`} title="Voir sa fiche" className={styles.repere}>
+      <code>{l.reference}</code>
+    </Link>
+  );
+}
+
 const ARTICLE: Colonne = {cle: 'article', titre: 'Article à acheter'};
 const ACHAT: Colonne = {cle: 'achat', titre: 'Achat', rendu: achat};
 const MONTANT: Colonne = {cle: 'montant', titre: 'Montant', nombre: true, rendu: (l) => euros(l.montant_eur)};
@@ -92,6 +102,7 @@ function parties(voir: Colonne): Partie[] {
       titre: 'Quincaillerie',
       colonnes: [
         {cle: 'designation', titre: 'Usage'},
+        {cle: 'reference', titre: 'Repère', rendu: repere},
         ARTICLE,
         {cle: 'besoin', titre: 'Besoin', nombre: true, rendu: (l) => (l.mesure === 'm' ? `${l.besoin} m` : l.besoin)},
         ACHAT,

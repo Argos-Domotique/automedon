@@ -11,7 +11,7 @@ from mangeoire.livrables import ecrire_livrables
 
 DEPOT = Path(__file__).resolve().parents[2]
 COMMITES = DEPOT / "docs-site" / "static" / "mangeoire"
-LIVRABLES = ["cotes.json", "mangeoire.glb", "pieces.csv"]
+LIVRABLES = ["catalogue.glb", "catalogue.json", "cotes.json", "mangeoire.glb", "pieces.csv"]
 
 
 def test_deux_generations_donnent_les_memes_octets(tmp_path):
@@ -73,4 +73,11 @@ def test_une_piece_sans_ligne_d_achat_arrete_la_generation_sans_rien_ecrire(tmp_
     fini, sortie = _generer(tmp_path, 'Regle("Pneu"', 'Regle("Pneumatique"', "mangeoire/chiffrage.py")
     assert fini.returncode == 2
     assert "sans ligne d’achat : « Pneu »" in fini.stderr and "Traceback" not in fini.stderr
+    assert not sortie.exists()
+
+
+def test_un_article_de_quincaillerie_sans_fiche_arrete_la_generation_sans_rien_ecrire(tmp_path):
+    fini, sortie = _generer(tmp_path, '"GOUPILLE-BETA-2,5": ', '"GOUPILLE-BETA-9": ', "mangeoire/catalogue.py")
+    assert fini.returncode == 2
+    assert "sans fiche au catalogue : GOUPILLE-BETA-2,5" in fini.stderr and "Traceback" not in fini.stderr
     assert not sortie.exists()

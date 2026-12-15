@@ -27,3 +27,8 @@
 .defilement td {
   padding: 0.4rem 0.5rem;
 }
+
+/* Sans cela, le texte en code ne prend pas la couleur des liens. */
+.repere code {
+  color: var(--ifm-link-color);
+}

@@ -13,12 +13,13 @@ Le modèle paramétrique de la mangeoire, en Python, piloté par FreeCAD, sur l�
 | `prix.csv` | **Les prix, tenus à la main** : une ligne par article, avec son vendeur, son lien et la date du relevé. |
 | `mangeoire/prix.py` | Lit `prix.csv` et refuse une ligne incomplète : pas de prix sans lien ni date. |
 | `mangeoire/chiffrage.py` | La liste d’achat : l’article que demande chaque pièce (`REGLES`), la quincaillerie comptée sur le modèle, les outils, et ce qui reste à choisir. Une pièce sans règle arrête la génération. |
+| `mangeoire/catalogue.py` | Le catalogue de quincaillerie : une fiche par article de la liste d’achat (cotes, matière, norme, mots de recherche) et son modèle 3D, dessiné depuis les cotes. Un article sans fiche arrête la génération. |
 | `mangeoire/debit.py` | Combien de barres et de plaques entières il faut pour y découper les pièces. |
 | `mangeoire/commun.py` | Ce que ces modules partagent : groupes, matériaux, repère d’une face. |
 | `mangeoire/cotes.py` | Les cotes que le modèle publie, dont le jeu réel autour de la lesque. |
 | `mangeoire/piece.py` | Une pièce : forme FreeCAD (pavé ou profilé) et débit ; `Collecte` les range par groupe et les nomme. Une pièce qui suit un volet porte son mouvement, de fermé à ouvert. |
 | `mangeoire/export.py` | La vue 3D glTF binaire, déterministe ; un rendu par matériau (`MATERIAUX`), une animation par volet. |
-| `mangeoire/livrables.py` | Écrit `mangeoire.glb`, `cotes.json` et `pieces.csv`. |
+| `mangeoire/livrables.py` | Écrit `mangeoire.glb`, `cotes.json`, `pieces.csv`, `catalogue.json` et `catalogue.glb`. |
 | `comparer_livrables.py` | Compare les livrables commités à une régénération : les `.glb` par ce qu’ils disent du modèle, à 2 mm près, le reste octet pour octet. |
 
 `pas_case` est un minimum : si la rangée a plus de place que n’en demandent ses cases, elles se la partagent. Passer de 6 à 5 cases les élargit donc de 150 à 180 mm.
@@ -40,6 +41,7 @@ Ouvrir le lien de la ligne dans `prix.csv`, corriger `prix_unitaire_eur` et `dat
 - `mesure` dit comment le besoin se compte : `u` (à la pièce), `m` (au mètre) ou `plaque`. `contenu` dit ce que contient l’unité d’achat : `100` vis, `3` m, une plaque de `2500x1220`.
 - **Un article introuvable** garde sa ligne, avec prix, date, vendeur et lien vides : la liste le signale et le total se dit partiel. Ne jamais estimer un prix.
 - **Une pièce nouvelle, ou dont la section change**, demande sa règle dans `REGLES`.
+- **Un article de quincaillerie nouveau** demande sa fiche dans `CATALOGUE` (`mangeoire/catalogue.py`). Ses cotes viennent de la norme ou de la page du vendeur ; ce que ni l’une ni l’autre ne donne ne s’invente pas.
 
 ## Régénérer
 
@@ -64,4 +66,4 @@ modele/.venv/bin/python -m pip install pytest
 
 Puis `/t`, ou `cd modele && .venv/bin/python -m pytest`. `tests/conftest.py` relance la suite sous `freecadcmd`, comme la CI (`AUTOMEDON_SANS_FREECADCMD=1` garde le venv).
 
-Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/vue-3d.test.mjs scripts/liste-achat.test.mjs`.
+Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/vue-3d.test.mjs scripts/liste-achat.test.mjs scripts/catalogue.test.mjs`.
