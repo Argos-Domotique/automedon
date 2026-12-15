@@ -14,7 +14,7 @@ Automedon, la mangeoire à foin automatique et mobile d’ArgOS. Rien ne nourrit
 
 **N° prévu.** Aucun (pas de Release).
 
-**Objectif.** Le propriétaire voit sa mangeoire avant de la construire : un modèle piloté par un seul fichier de paramètres (taille d’une lesque, nombre de cases, côté du cube) donne la vue 3D, les plans 2D cotés et la liste des pièces chiffrée, publiés sur la documentation. Le cube de 1,50 m de côté, ses quatre faces, ses cases, son toit ouvrant et ses roues, assez solides pour porter la charge et la diriger à la main, y sont dessinés ; la trappe, son moteur et l’énergie ont leur place réservée.
+**Objectif.** Le propriétaire voit sa mangeoire avant de la construire : un modèle piloté par un seul fichier de paramètres (taille d’une lesque, nombre de cases, côté du cube) donne la vue 3D, les plans 2D cotés et la liste des pièces chiffrée, publiés sur la documentation. Le cube de 1,50 m de côté, ses quatre faces, ses cases, son toit ouvrant et ses roues, assez solides pour porter la charge et la diriger à la main, y sont dessinés ; la trappe, son moteur et l’énergie ont leur place réservée. Une première notice montre, étape par étape et en images, comment assembler la structure.
 
 **Bloquée par.** Aucune.
 
@@ -24,6 +24,7 @@ Automedon, la mangeoire à foin automatique et mobile d’ArgOS. Rien ne nourrit
 
 - Le mécanisme des trappes → `choix-trappe`.
 - Le panneau solaire, la batterie et la carte → `choix-energie`.
+- La notice définitive, avec les trappes et l’énergie → `guide-montage`.
 - Les tailles plus grandes et l’attelage → Plus tard.
 
 ## Ensuite : Choisir la trappe et son moteur
@@ -97,7 +98,7 @@ Automedon, la mangeoire à foin automatique et mobile d’ArgOS. Rien ne nourrit
 
 **N° prévu.** Aucun (pas de Release).
 
-**Objectif.** Le propriétaire construit la mangeoire pas à pas, sur le site ou en PDF : chaque étape montre ses pièces, sa visserie, ses outils et une vue 3D de l’assemblage.
+**Objectif.** Le propriétaire construit la mangeoire entière pas à pas, sur le site ou en PDF : la première notice, limitée à la structure, est corrigée après le banc d’essai et complétée des trappes, de l’énergie et d’une vue 3D de l’assemblage à chaque étape.
 
 **Bloquée par.**
 

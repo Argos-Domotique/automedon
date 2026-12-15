@@ -44,6 +44,18 @@ Cotes de départ, toutes dans le fichier de paramètres. Elles viennent d’un c
 - **Poids** : 350 kg au plus, foin compris, réserve pour les trappes et l’énergie comprise, pour un déplacement à 2 ou 3 sur un pré plat et sec.
 - **Places réservées** : sous chaque case pour la trappe ; en hauteur et hors de portée des chevaux pour la batterie et le boîtier ; sur le toit pour le panneau solaire.
 
+### Montage
+
+Une notice « Monter la mangeoire », sur le principe de celle de thyra, dit dans quel ordre assembler les pièces de la liste d’achat.
+
+- **Pas à pas** : des étapes découpées en sous-étapes, une à la fois, avec « Précédent » et « Suivant ».
+- **Chaque sous-étape** donne ses gestes, ses pièces et leur nombre, sa visserie et ses outils. Chaque pièce se voit en 3D et mène à sa page d’achat ; chaque article de quincaillerie mène aussi à sa fiche.
+- **Une image par sous-étape**, dessinée depuis le modèle : les pièces à poser en couleur, celles déjà montées en gris, la visserie à sa place avec son repère et son nombre.
+- **Rien d’oublié** : chaque pièce à construire est posée une fois, et toute la visserie comptée dans la liste d’achat sert.
+- **Ce qui reste ouvert est dit à son étape** : trappes et énergie « à choisir », fusées des roues avant introuvables, moyeu des roues plus long que prévu.
+
+Cette notice est provisoire : `guide-montage` la reprendra après le banc d’essai, avec les trappes et l’énergie.
+
 ### Chevaux
 
 Conçue pour des chevaux de 1,35 à 1,70 m au garrot, jusqu’à 900 kg (camargues et comtois compris). Poneys, poulains et très grands chevaux de trait ne sont pas garantis. Pour tous : aucun bord coupant, aucune vis saillante, aucun espace accessible où un sabot ou une tête puisse se coincer.
@@ -54,7 +66,7 @@ Mêmes menu, accueil, pages et composants que thyra, aux couleurs d’Automedon 
 
 - **Menu** : Accueil, « La mangeoire », Glossaire, GitHub. Les pages Features, Changelog, Feuille de route, Bugs et ADR quittent le site ; leurs fichiers restent dans le dépôt.
 - **Accueil** : une animation du modèle 3D, un titre et une phrase, puis la vue 3D à manipuler, et rien d’autre. L’animation ouvre un volet et fait tomber une lesque dans un bac ; la trappe n’y est pas dessinée.
-- **La mangeoire** : Présentation, Vue 3D, Plans, Liste des pièces, Catalogue de quincaillerie. « Monter la mangeoire » et les pages électroniques arriveront avec leurs versions, aux mêmes places que dans thyra.
+- **La mangeoire** : Présentation, Vue 3D, Plans, Liste des pièces, Catalogue de quincaillerie, Monter la mangeoire. Les pages électroniques arriveront avec leurs versions, aux mêmes places que dans thyra.
 - Les pages s’adressent au propriétaire : elles ne disent ni d’où viennent les données ni comment les régénérer.
 
 La Présentation dit clairement que rien n’est encore construit, que la mangeoire ne remplace pas une visite quotidienne, et que deux lesques par jour ne suffisent pas forcément à un cheval sans herbe.
@@ -81,6 +93,8 @@ La Présentation dit clairement que rien n’est encore construit, que la mangeo
 18. En tant que responsable de `choix-trappe` ou `choix-energie`, je lis la place réservée dans le modèle, afin de choisir des pièces qui y entrent.
 19. En tant que mainteneur, je sais que la CI échoue si un livrable commité ne correspond plus au modèle, afin que le site ne mente pas.
 20. En tant que lecteur, je retrouve la même navigation que sur le site de thyra, afin de passer d’un appareil d’ArgOS à l’autre sans me perdre.
+21. En tant que propriétaire, je suis le montage étape par étape, avec les pièces, la visserie et les outils de chacune et le lien pour les acheter, afin de savoir dans quel ordre assembler ce que j’ai commandé.
+22. En tant que propriétaire, je vois à chaque étape une image des pièces à poser et de leurs vis, afin de monter sans deviner.
 
 ## Décisions d’implémentation
 
@@ -91,6 +105,7 @@ La Présentation dit clairement que rien n’est encore construit, que la mangeo
 - Le poids est calculé depuis les volumes et les densités des matériaux, plus le poids des pièces du commerce, le foin et une réserve pour les trappes et l’énergie.
 - Un seul préréglage : 1,50 m. Le modèle reste paramétrique.
 - Les composants du site (vue 3D, aperçus de plans, tableau des pièces, catalogue, accueil) sont repris de thyra et renommés pour la mangeoire. Les fichiers du site gérés par le pack ne sont pas modifiés.
+- La notice de montage et ses images sont des livrables du modèle, générés et comparés comme les autres ; le module de notice et le composant de thyra sont copiés et adaptés.
 - Un workflow CI régénère les livrables, lance les tests et compare, comme celui de thyra.
 
 ## Tests
@@ -98,6 +113,7 @@ La Présentation dit clairement que rien n’est encore construit, que la mangeo
 - Deux points d’entrée seulement : **les livrables générés** (et les cotes que le modèle publie) sous `freecadcmd`, et **le build du site**. On vérifie ce qui sort, pas les fonctions internes.
 - Modèle : cotes clés, 24 cases sans chevauchement, jeu autour de la lesque, lesque tombée sous la place de la trappe, places réservées libres de toute pièce, poids sous 350 kg, charge des roues, paramètres incohérents refusés, aucune pièce hors des 150 cm au sol roues comprises (timon retiré).
 - Chiffrage : pièce sans prix signalée, lignes « à choisir » hors total, chaque pièce du modèle reliée à une ligne d’achat, total daté.
+- Notice : chaque pièce à construire posée une seule fois, visserie égale à celle de la liste d’achat, une image par sous-étape ; un oubli arrête la génération.
 - Livrables : deux générations identiques ; comparaison avec les fichiers commités (CSV, JSON, SVG et PDF octet pour octet, `.glb` par leur contenu).
 - Site : le build Docusaurus passe, liens cassés refusés.
 - Modèle à suivre : les tests du dossier `modele/` de thyra.
@@ -107,7 +123,7 @@ La Présentation dit clairement que rien n’est encore construit, que la mangeo
 - Le mécanisme des trappes, leur verrou et leur moteur → `choix-trappe`.
 - Le panneau solaire, la batterie, la carte et le boîtier → `choix-energie`.
 - L’essai avec du vrai foin, dont le glissement dans le bac → `banc-essai`.
-- La notice de montage → `guide-montage`.
+- La notice définitive, avec les trappes et l’énergie, sa vue 3D de l’assemblage et son PDF → `guide-montage`.
 - Les autres tailles, l’attelage, le réglage des quantités et le nombre de repas par jour → Plus tard.
 - Le calcul de la ration ; les normes et la fabrication en série.
 
