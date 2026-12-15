@@ -11,7 +11,7 @@ from mangeoire.livrables import ecrire_livrables
 
 DEPOT = Path(__file__).resolve().parents[2]
 COMMITES = DEPOT / "docs-site" / "static" / "mangeoire"
-LIVRABLES = ["cotes.json", "mangeoire.glb"]
+LIVRABLES = ["cotes.json", "mangeoire.glb", "pieces.csv"]
 
 
 def test_deux_generations_donnent_les_memes_octets(tmp_path):
@@ -35,12 +35,12 @@ def _freecadcmd() -> str:
     return os.path.join(sys.base_prefix, "bin", "freecadcmd")
 
 
-def _generer(tmp_path, avant: str, apres: str) -> tuple[subprocess.CompletedProcess, Path]:
+def _generer(tmp_path, avant: str, apres: str, nom="parametres.py") -> tuple[subprocess.CompletedProcess, Path]:
     """Lance generer.py dans une copie du dépôt, après avoir changé une ligne
-    de parametres.py et rien d’autre."""
+    de ce fichier et rien d’autre."""
     ici = tmp_path / "modele"
     shutil.copytree(DEPOT / "modele", ici, ignore=shutil.ignore_patterns(".venv", "tests", "__pycache__"))
-    fichier = ici / "parametres.py"
+    fichier = ici / nom
     texte = fichier.read_text("utf-8")
     assert texte.count(avant) == 1
     fichier.write_text(texte.replace(avant, apres), "utf-8")
@@ -66,4 +66,11 @@ def test_une_mangeoire_trop_lourde_arrete_la_generation_sans_rien_ecrire(tmp_pat
     fini, sortie = _generer(tmp_path, "reserve_energie: int = 10", "reserve_energie: int = 60")
     assert fini.returncode == 2
     assert "350 kg" in fini.stderr and "Traceback" not in fini.stderr
+    assert not sortie.exists()
+
+
+def test_une_piece_sans_ligne_d_achat_arrete_la_generation_sans_rien_ecrire(tmp_path):
+    fini, sortie = _generer(tmp_path, 'Regle("Pneu"', 'Regle("Pneumatique"', "mangeoire/chiffrage.py")
+    assert fini.returncode == 2
+    assert "sans ligne d’achat : « Pneu »" in fini.stderr and "Traceback" not in fini.stderr
     assert not sortie.exists()

@@ -3,9 +3,9 @@
     freecadcmd modele/generer.py
 
 Écrit dans docs-site/static/mangeoire/ (publié avec la documentation) la vue 3D
-glTF binaire (mangeoire.glb) et les cotes du modèle (cotes.json). Ces fichiers
-sont commités ; la CI relance ce script et échoue s’ils ne correspondent plus
-au modèle.
+glTF binaire (mangeoire.glb), les cotes du modèle (cotes.json) et la liste
+d’achat chiffrée (pieces.csv). Ces fichiers sont commités ; la CI relance ce
+script et échoue s’ils ne correspondent plus au modèle.
 
 freecadcmd importe ce fichier comme un module (pas en __main__) et rend 0 même
 sur une exception : on sort donc explicitement avec un code d’erreur.
@@ -28,12 +28,17 @@ def main() -> int:
     except ValueError as erreur:
         sys.stderr.write(f"parametres.py : {erreur}\n")
         return 2
+    from mangeoire.chiffrage import DebitImpossible, PieceSansLigne
     from mangeoire.livrables import ecrire_livrables
+    from mangeoire.prix import TablePrixInvalide
 
     try:
         chemins = ecrire_livrables(SORTIE)
     except parametres.ParametresIncoherents as erreur:  # trop lourde
         sys.stderr.write(f"parametres.py : {erreur}\n")
+        return 2
+    except (PieceSansLigne, DebitImpossible, TablePrixInvalide) as erreur:
+        sys.stderr.write(f"liste d’achat : {erreur}\n")
         return 2
     for chemin in chemins:
         sys.stderr.write(f"écrit {chemin.relative_to(ICI.parent)}\n")

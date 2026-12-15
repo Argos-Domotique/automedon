@@ -3,48 +3,24 @@
 // Navigateur : npx playwright install chromium, ou CHROMIUM=<exécutable déjà présent>.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import fs from 'node:fs';
-import http from 'node:http';
-import {createRequire} from 'node:module';
-import path from 'node:path';
 import {after, before, test} from 'node:test';
-import {fileURLToPath} from 'node:url';
 
-const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../docs-site');
-const BUILD = path.join(SITE, 'build');
-const {chromium, devices} = createRequire(path.join(SITE, 'package.json'))('playwright');
-const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'};
+import {devices, ouvrirSite} from './site-servi.mjs';
 
-let serveur;
-let navigateur;
-let adresse;
+let site;
 
 before(async () => {
-  serveur = http.createServer((requete, reponse) => {
-    const chemin = decodeURIComponent(new URL(requete.url, 'http://x').pathname).replace(/^\/automedon/, '');
-    const fichier = [chemin, `${chemin}/index.html`]
-      .map((c) => path.join(BUILD, c))
-      .find((f) => f.startsWith(BUILD) && fs.statSync(f, {throwIfNoEntry: false})?.isFile());
-    if (!fichier) return reponse.writeHead(404).end();
-    reponse.writeHead(200, {'Content-Type': TYPES[path.extname(fichier)] ?? 'application/octet-stream'});
-    return fs.createReadStream(fichier).pipe(reponse);
-  });
-  await new Promise((pret) => serveur.listen(0, '127.0.0.1', pret));
-  adresse = `http://127.0.0.1:${serveur.address().port}/automedon/docs/mangeoire/vue-3d`;
-  navigateur = await chromium.launch({executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader']});
+  site = await ouvrirSite();
 });
 
-after(async () => {
-  await navigateur?.close();
-  serveur?.close();
-});
+after(() => site?.fermer());
 
 async function ouvrir(options = {}) {
-  const contexte = await navigateur.newContext(options);
+  const contexte = await site.navigateur.newContext(options);
   const page = await contexte.newPage();
   const erreurs = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
-  await page.goto(adresse);
+  await page.goto(`${site.adresse}/docs/mangeoire/vue-3d`);
   await page.getByRole('checkbox').first().waitFor();
   const canevas = page.locator('canvas');
   await canevas.scrollIntoViewIfNeeded();

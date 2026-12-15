@@ -10,11 +10,15 @@ Le modèle paramétrique de la mangeoire, en Python, piloté par FreeCAD, sur l�
 | `mangeoire/toit.py` | Le toit : volets, charnières, béquilles, verrous, pignons et chapeau ; et les places du panneau, de la batterie et du boîtier. |
 | `mangeoire/roues.py` | Le train roulant : jambes, essieux, direction et ses butées, roues, timon et cales. |
 | `mangeoire/poids.py` | Le poids à vide et chargé, et la marge des roues ; une mangeoire trop lourde, ou trop lourde pour ses roues, est refusée à la génération. |
+| `prix.csv` | **Les prix, tenus à la main** : une ligne par article, avec son vendeur, son lien et la date du relevé. |
+| `mangeoire/prix.py` | Lit `prix.csv` et refuse une ligne incomplète : pas de prix sans lien ni date. |
+| `mangeoire/chiffrage.py` | La liste d’achat : l’article que demande chaque pièce (`REGLES`), la quincaillerie comptée sur le modèle, les outils, et ce qui reste à choisir. Une pièce sans règle arrête la génération. |
+| `mangeoire/debit.py` | Combien de barres et de plaques entières il faut pour y découper les pièces. |
 | `mangeoire/commun.py` | Ce que ces modules partagent : groupes, matériaux, repère d’une face. |
 | `mangeoire/cotes.py` | Les cotes que le modèle publie, dont le jeu réel autour de la lesque. |
 | `mangeoire/piece.py` | Une pièce : forme FreeCAD (pavé ou profilé) et débit ; `Collecte` les range par groupe et les nomme. Une pièce qui suit un volet porte son mouvement, de fermé à ouvert. |
 | `mangeoire/export.py` | La vue 3D glTF binaire, déterministe ; un rendu par matériau (`MATERIAUX`), une animation par volet. |
-| `mangeoire/livrables.py` | Écrit `mangeoire.glb` et `cotes.json`. |
+| `mangeoire/livrables.py` | Écrit `mangeoire.glb`, `cotes.json` et `pieces.csv`. |
 | `comparer_livrables.py` | Compare les livrables commités à une régénération : les `.glb` par ce qu’ils disent du modèle, à 2 mm près, le reste octet pour octet. |
 
 `pas_case` est un minimum : si la rangée a plus de place que n’en demandent ses cases, elles se la partagent. Passer de 6 à 5 cases les élargit donc de 150 à 180 mm.
@@ -25,9 +29,17 @@ Un volet ouvert se tient debout à l’aplomb d’une cloison, la seule bande qu
 
 Les pièces de la direction portent leur mouvement elles aussi, d’une butée à l’autre, sans être animées dans la vue 3D.
 
-Le poids suppose un contreplaqué okoumé et peuplier à 450 kg/m³ : c’est lui, plus que les roues, qui décide des 350 kg. Un panneau plus lourd se déclare dans `densite_contreplaque`.
+Le poids suppose un contreplaqué okoumé et peuplier à 450 kg/m³ : c’est lui, plus que les roues, qui décide des 350 kg. Un panneau plus lourd se déclare dans `densite_contreplaque`. Celui de la liste d’achat est donné pour 500 kg/m³ : la mangeoire chargée passerait à 350 kg, sans marge.
 
-Les lesques et les groupes « Places des trappes » et « Places de l’énergie » (matériau « Place réservée ») ne sont pas des pièces à construire : rien à acheter.
+Les lesques et les groupes « Places des trappes » et « Places de l’énergie » (matériau « Place réservée ») ne sont pas des pièces à construire. Les places donnent les lignes « à choisir » de la liste d’achat, sans prix et hors du total ; les lesques n’y figurent pas.
+
+## Mettre un prix à jour
+
+Ouvrir le lien de la ligne dans `prix.csv`, corriger `prix_unitaire_eur` et `date_releve`, puis régénérer. Un prix est TTC et s’entend pour une unité d’achat : la boîte, la barre, la plaque.
+
+- `mesure` dit comment le besoin se compte : `u` (à la pièce), `m` (au mètre) ou `plaque`. `contenu` dit ce que contient l’unité d’achat : `100` vis, `3` m, une plaque de `2500x1220`.
+- **Un article introuvable** garde sa ligne, avec prix, date, vendeur et lien vides : la liste le signale et le total se dit partiel. Ne jamais estimer un prix.
+- **Une pièce nouvelle, ou dont la section change**, demande sa règle dans `REGLES`.
 
 ## Régénérer
 
@@ -52,4 +64,4 @@ modele/.venv/bin/python -m pip install pytest
 
 Puis `/t`, ou `cd modele && .venv/bin/python -m pytest`. `tests/conftest.py` relance la suite sous `freecadcmd`, comme la CI (`AUTOMEDON_SANS_FREECADCMD=1` garde le venv).
 
-Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/vue-3d.test.mjs`.
+Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/vue-3d.test.mjs scripts/liste-achat.test.mjs`.

@@ -31,6 +31,7 @@ Des chevaux au pré sont nourris à la main, matin et soir, tous les jours : cou
 - **Quatre roues gonflables d’environ 40 cm**, l’avant dirigé par un timon amovible : de petites roues pivotantes s’enfonceraient dans l’herbe molle.
 - **Roues avant sur fusées pivotantes**, reliées par une barre et un palonnier, braquées de 30° au plus. Un essieu avant entier qui pivote au milieu aurait dépassé du carré une fois braqué. Des cales serrées sur les roues arrière plutôt qu’un frein : rien à régler ni à gripper dehors.
 - **Contreplaqué okoumé et peuplier (450 kg/m³)** : le modèle calcule environ 291 kg à vide et 338 kg chargée, réserve de 34 kg comprise pour les trappes et l’énergie. Un tout okoumé (500 kg/m³) ajouterait environ 11 kg et prendrait presque toute la marge.
+- **Liste d’achat aux prix tenus à la main**, datés, chez des vendeurs français (`modele/prix.csv`). Un article introuvable est signalé, jamais estimé ; les trappes, les moteurs et l’énergie sont « à choisir » et hors du total.
 - **Toit en quatre volets**, un par rangée, autour du centre fixe.
 - **350 kg au plus, foin compris**, pour un déplacement à 2 ou 3 sur un pré plat et sec.
 - **Chevaux de 1,35 à 1,70 m au garrot, jusqu’à 900 kg.** Poneys, poulains et très grands chevaux de trait ne sont pas garantis.
@@ -59,7 +60,9 @@ Le terrain est en zone rouge d’un plan de prévention du risque inondation (PP
 - **Dimensions réelles d’une lesque**, surtout l’épaisseur des plus gonflées : à mesurer sur une dizaine de lesques avant `banc-essai`.
 - **Glissement du foin** sur le fond incliné du bac (`banc-essai`).
 - **Place du panneau solaire** : à 1,50 m, le centre fixe du toit ne fait qu’environ 40 × 40 cm. S’il ne suffit pas, le panneau va sur un volet ou sur un support à part (`choix-energie`).
-- **Roues** : trouver un modèle de 400 × 100 mm, axe de 20 mm, donné pour 150 kg au moins, et des fusées à sa taille (liste d’achat).
+- **Fusées des roues avant** : aucun modèle trouvé à la cote (axe de 20 mm, 185 mm de long). La ligne reste sans prix dans la liste d’achat, et le total partiel. À trouver, à faire tourner par un atelier, ou à redessiner.
+- **Moyeu des roues** : la roue retenue (400 × 85 mm, axe de 20 mm, 210 kg) a un moyeu de 155 mm, contre 100 mm dans le modèle. Les axes sont à revoir avant de couper quoi que ce soit.
+- **Poids du contreplaqué** : le panneau de la liste d’achat est donné pour 500 kg/m³, le modèle en compte 450. La mangeoire chargée passerait de 338 à 350 kg, sans marge : trouver plus léger ou gagner du poids ailleurs.
 - **Mécanisme des trappes** (`choix-trappe`).
 - **Réponse de la mairie** sur la mangeoire mobile en zone inondable.
 

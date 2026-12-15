@@ -116,3 +116,13 @@ test('la page Vue 3D donne les hauteurs du toit et les places de l’énergie', 
     assert.match(lu, attendu);
   }
 });
+
+test('la Liste d’achat se télécharge en CSV et dit ce qui reste hors du total', () => {
+  const html = principal(page('docs/mangeoire/liste-des-pieces'));
+  const lien = html.match(/href="\/automedon\/(mangeoire\/[^"]+\.csv)"/)[1];
+  assert.match(fs.readFileSync(path.join(BUILD, lien), 'utf8'), /^categorie;/);
+  const horsTotal = texte(html).match(/Ce qui n’est pas dans le total.*?À vérifier avant de commander/)[0];
+  for (const attendu of [/trappes/, /moteurs/, /panneau solaire/, /batterie/, /boîtier/, /outils/]) {
+    assert.match(horsTotal, attendu);
+  }
+});

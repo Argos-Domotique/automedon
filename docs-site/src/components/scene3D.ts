@@ -1,7 +1,7 @@
 /**
- * La scène de la vue 3D (Vue3D), copiée de thyra : la scène three.js éclairée, la caméra,
- * les contrôles (glisser pour tourner, molette pour zoomer, clic droit pour
- * déplacer), le rendu à la demande qui suit la taille du canevas, le chargement
+ * Le commun de la vue 3D (Vue3D) et des pièces vues seules (Apercu3D), copié de
+ * thyra : la scène three.js éclairée, la caméra, les contrôles (glisser pour
+ * tourner, molette pour zoomer, clic droit pour déplacer), le rendu à la demande qui suit la taille du canevas, le chargement
  * d’un .glb et le cadrage d’un objet. three.js n’est importé qu’à l’appel :
  * le rendu côté serveur de Docusaurus n’en voit rien.
  */
@@ -72,6 +72,41 @@ export async function ouvrirScene(element: HTMLCanvasElement): Promise<Scene3D> 
 export async function chargerGlb(src: string): Promise<GLTF> {
   const {GLTFLoader} = await import('three/examples/jsm/loaders/GLTFLoader.js');
   return new GLTFLoader().loadAsync(src);
+}
+
+// Un .glb n’est lu qu’une fois par page, quelle que soit la vue qui le
+// demande : les vues en copient les nœuds (géométrie et matériaux partagés)
+// sans toucher au fichier chargé.
+const fichiers = new Map<string, Promise<GLTF>>();
+
+/** Le .glb lu une seule fois par page (relu après un échec). */
+export function chargerGlbUneFois(url: string): Promise<GLTF> {
+  let promesse = fichiers.get(url);
+  if (!promesse) {
+    promesse = chargerGlb(url);
+    promesse.catch(() => fichiers.delete(url));
+    fichiers.set(url, promesse);
+  }
+  return promesse;
+}
+
+/** Les extras glTF d’un nœud (userData de three.js). */
+export type Donnees = Record<string, unknown>;
+
+/** Une copie (géométrie et matériaux partagés), orientée comme posée, du
+ *  premier maillage que `garder` choisit sur ses extras ; null s’il n’y en a
+ *  pas. Le fichier chargé reste intact pour la vue suivante. */
+export function copierNoeud(gltf: GLTF, garder: (donnees: Donnees) => boolean): Object3D | null {
+  gltf.scene.updateMatrixWorld(true);
+  const trouves: Object3D[] = [];
+  gltf.scene.traverse((n) => {
+    if ((n as {isMesh?: boolean}).isMesh && garder(n.userData ?? {})) trouves.push(n);
+  });
+  const noeud = trouves[0];
+  if (!noeud) return null;
+  const copie = noeud.clone();
+  noeud.matrixWorld.decompose(copie.position, copie.quaternion, copie.scale);
+  return copie;
 }
 
 /** Vise le centre de l’objet et recule la caméra de `recul` fois sa taille
