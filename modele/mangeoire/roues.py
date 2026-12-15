@@ -14,6 +14,10 @@ arrêtent le palonnier à l’angle `braquage`.
 Le timon s’articule sur le palonnier par une broche : sans elle il s’en va, et
 rien ne dépasse plus. Les pièces se touchent sans se traverser.
 
+Les trous des boulons sont percés dans les pièces : ceux de deux pièces qui se
+boulonnent ensemble tombent l’un en face de l’autre. Le boulon bas d’une chape
+de fusée traverse la jambe et serre aussi l’équerre.
+
 Les hauteurs se comptent depuis l’axe des roues (`z`), les reculs depuis
 l’essieu, vers l’intérieur.
 """
@@ -45,6 +49,14 @@ BUTEE = (120, 8)  # distance au pivot le long du palonnier, rayon
 PENTE_TIMON = 33  # degrés : sa poignée à hauteur de main
 HAUT_BROCHE = 40  # de la broche du timon à l’axe des roues
 
+# Les boulons M10, comptés depuis l’axe de la jambe, ou de la roue en hauteur.
+TROU_M10 = 5.25  # rayon
+BOULONS_CHAPE = (-20, 25)  # hauteurs ; celui du bas serre aussi l’équerre
+BOULON_CONTREVENT = (15, 90)  # recul, hauteur
+BOULON_EQUERRE = 32  # du flanc de la jambe au boulon de la traverse de direction
+BOULONS_PLATINE = (-95, -60, 60, 95)  # de part et d’autre du palonnier, qui tourne dessous
+BOULONS_TIMON = (-13, 13)  # de part et d’autre de la broche du timon
+
 
 def _cylindre(rayon, longueur, depart, axe) -> Part.Shape:
     return Part.makeCylinder(rayon, longueur, depart, axe)
@@ -55,6 +67,18 @@ def _tube_carre(x0, x1, y0, y1, z0, z1, axe: int) -> Part.Shape:
     bornes = [[x0, x1], [y0, y1], [z0, z1]]
     dedans = [b if i == axe else [b[0] + TUBE, b[1] - TUBE] for i, b in enumerate(bornes)]
     return boite(*sum(bornes, [])).cut(boite(*sum(dedans, [])))
+
+
+def percer_traverse(p: Parametres, traverse: Part.Shape) -> Part.Shape:
+    """Les trous où se boulonnent une jambe avant et une jambe arrière."""
+    for y in (-p.essieu, p.essieu):
+        for z in _boulons_jambe(p):
+            traverse = traverse.cut(_cylindre(TROU_M10, p.cote, V(-p.cote / 2, y, z), X))
+    return traverse
+
+
+def _boulons_jambe(p: Parametres) -> tuple[float, float]:
+    return p.dessous_chassis + p.longeron_hauteur / 4, p.dessous_chassis + 3 * p.longeron_hauteur / 4
 
 
 class _Train:
@@ -85,6 +109,12 @@ class _Train:
     def _en_x(self, cote, x0, x1, y0, y1, z0, z1) -> Part.Shape:
         """Un pavé du côté donné, ses x comptés vers l’extérieur."""
         return boite(*sorted((cote * x0, cote * x1)), y0, y1, z0, z1)
+
+    def _percer_x(self, forme, cote, trous) -> Part.Shape:
+        """Les trous de boulon (y, z) qui traversent de part en part, d’un côté de la mangeoire."""
+        for y, z in trous:
+            forme = forme.cut(self._tige_x(TROU_M10, cote, 1, self.p.cote / 2, y, z))
+        return forme
 
     def _tige_x(self, rayon, cote, x0, x1, y, z) -> Part.Shape:
         return _cylindre(rayon, x1 - x0, V(min(cote * x0, cote * x1), y, z), X)
@@ -121,18 +151,27 @@ class _Train:
         bas, haut = z - SOUS_AXE, p.dessus_chassis
         x0, x1 = sorted((cote * f, cote * (f + JAMBE)))
         tube = _tube_carre(x0, x1, y - demi, y + demi, bas, haut, 2)
-        if not avant:
+        recul, hauteur = BOULON_CONTREVENT
+        contrevent = [(y + vers * recul, z + hauteur)]
+        trous = [(y, h) for h in _boulons_jambe(p)] + contrevent
+        if avant:
+            trous += [(y, z + h) for h in BOULONS_CHAPE]
+        else:
             tube = tube.cut(self._tige_x(AXE, cote, f, f + JAMBE, y, z))
+        tube = self._percer_x(tube, cote, trous)
         self._fixe("Jambe", ACIER, f"Tube {JAMBE} × {JAMBE} × {TUBE}", haut - bas, tube)
 
         sol, dessous, pente = z + 65, p.dessous_chassis, 0.7
         loin, pres = (dessous - sol) / pente, (dessous - sol - 30) / pente
         x0, x1 = sorted((cote * (f - 5), cote * f))
         plat = profil_couche([(0, sol), (loin, dessous), (pres, dessous), (0, sol + 30)], x0, x1).fuse(
-            self._en_x(cote, f - 40, f, pres, loin + 20, dessous - 4, dessous)).removeSplitter()
+            self._en_x(cote, f - 25, f, pres, loin + 20, dessous - 5, dessous)).removeSplitter()
         if vers < 0:
             plat = plat.mirror(V(0, 0, 0), Y)
         plat.translate(V(0, y, 0))
+        plat = self._percer_x(plat, cote, contrevent)
+        vis = V(cote * (f - 14), y + vers * (pres + loin + 20) / 2, dessous - 10)
+        plat = plat.cut(_cylindre(3.25, 20, vis, Z))  # la vis qui le tient sous la traverse
         self._fixe("Contrevent", ACIER, "Plat 25 × 5", math.hypot(loin, dessous - sol) + 40, plat)
 
     def _essieu_arriere(self) -> None:
@@ -155,7 +194,8 @@ class _Train:
         chape = self._en_x(cote, k - 45, k - 37, y - demi, y + demi, z - 48, z + 48)
         for z0 in (z - 48, z + 40):
             chape = chape.fuse(self._en_x(cote, k - 45, k + 20, y - demi, y + demi, z0, z0 + 8))
-        self._fixe("Chape de fusée", ACIER, "U 96 × 65 × 8", JAMBE, chape.cut(pivot).removeSplitter())
+        chape = self._percer_x(chape.cut(pivot).removeSplitter(), cote, [(y, z + h) for h in BOULONS_CHAPE])
+        self._fixe("Chape de fusée", ACIER, "U 96 × 65 × 8", JAMBE, chape)
 
         flanc = k + DEPORT_PIVOT
         fusee = self._en_x(cote, k - 20, k + 20, y - demi, y + demi, z - 40, z + 40).fuse(
@@ -177,19 +217,27 @@ class _Train:
         tourne = self._tourne(self.centre)
         pivot = _cylindre(PIVOT, 80, V(0, y, z - 14), Z)
 
+        def percer(forme, *xs):
+            for x in xs:
+                forme = forme.cut(_cylindre(TROU_M10, 80, V(x, y, z), Z))
+            return forme
+
         tube = _tube_carre(-f, f, y - demi, y + demi, z + 10, z + 60, 0)
-        self._fixe("Traverse de direction", ACIER, f"Tube {JAMBE} × {JAMBE} × {TUBE}", 2 * f, tube.cut(pivot))
+        self._fixe("Traverse de direction", ACIER, f"Tube {JAMBE} × {JAMBE} × {TUBE}", 2 * f, percer(
+            tube.cut(pivot), BOULON_EQUERRE - f, *BOULONS_PLATINE, f - BOULON_EQUERRE))
         for cote in (-1, 1):
             equerre = self._en_x(cote, f - 45, f, y - 20, y + 20, z + 5, z + 10).fuse(
                 self._en_x(cote, f - 5, f, y - 20, y + 20, z - 35, z + 10))
-            self._fixe("Équerre", ACIER, "Cornière 45 × 45 × 5", 40, equerre.removeSplitter())
+            equerre = percer(equerre.removeSplitter(), cote * (f - BOULON_EQUERRE))
+            self._fixe("Équerre", ACIER, "Cornière 45 × 45 × 5", 40,
+                       self._percer_x(equerre, cote, [(y, z + BOULONS_CHAPE[0])]))
 
         le_long, rayon = BUTEE
         angle, cote_butee = math.radians(p.braquage), demi + rayon
         bx = le_long * math.sin(angle) + cote_butee * math.cos(angle)
         by = y + le_long * math.cos(angle) - cote_butee * math.sin(angle)
         butees = [_cylindre(rayon, 18, V(s * bx, by, z - 8), Z) for s in (-1, 1)]
-        platine = boite(-110, 110, y - demi, y + LEVIER - 40, z + 4, z + 10).cut(pivot)
+        platine = percer(boite(-110, 110, y - demi, y + LEVIER - 40, z + 4, z + 10).cut(pivot), *BOULONS_PLATINE)
         for butee in butees:
             platine = platine.cut(butee)
             self._fixe("Butée de direction", ACIER, f"Rond Ø {2 * rayon}", 18, butee)
@@ -197,14 +245,21 @@ class _Train:
         self._fixe("Pivot de direction", ACIER, f"Boulon Ø {2 * PIVOT}", 80,
                    pivot.fuse(_cylindre(13, 10, V(0, y, z - 14), Z)).removeSplitter())
 
+        devant = y - ATTELAGE
+
+        def percer_attelage(forme):
+            for recul in BOULONS_TIMON:
+                forme = forme.cut(_cylindre(TROU_M10, 12, V(0, devant + recul, z - 4), Z))
+            return forme
+
         palonnier = boite(-demi, demi, y - ATTELAGE - 25, y + LEVIER + 15, z - 4, z + 4)
         self._fixe("Palonnier", ACIER, f"Plat {JAMBE} × 8", ATTELAGE + LEVIER + 40,
-                   palonnier.cut(pivot).cut(self._axe(0)), mouvement=tourne)
-        devant = y - ATTELAGE
+                   percer_attelage(palonnier.cut(pivot).cut(self._axe(0))), mouvement=tourne)
         chape = boite(-demi, demi, devant - 25, devant + 25, z + 4, z + 8)
         for x in (-demi, demi - 5):
             chape = chape.fuse(boite(x, x + 5, devant - 25, devant + 25, z + 4, z + HAUT_BROCHE + 22))
-        self._fixe("Chape de timon", ACIER, "U 50 × 58 × 5", 50, chape.cut(self._broche()).removeSplitter(),
+        chape = percer_attelage(chape.cut(self._broche()).removeSplitter())
+        self._fixe("Chape de timon", ACIER, "U 50 × 58 × 5", 50, chape,
                    mouvement=tourne)
 
         # Elle tourne dans un sens avec le palonnier, dans l’autre autour de son

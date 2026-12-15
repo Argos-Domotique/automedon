@@ -37,6 +37,9 @@ PIECES, QUINCAILLERIE, OUTILLAGE, A_CHOISIR = CATEGORIES = (
 ACHATS = (PIECES, QUINCAILLERIE)  # ce que le total compte
 SANS_PRIX = "sans prix"
 CHUTES = 1.1  # sur ce qui se vend coupé à la longueur
+# mm entre deux vis, le long des deux grands bords : les plans le disent aussi.
+PAS_VIS_PANNEAUX = 150
+PAS_VIS_PROFILES = 200
 
 COLONNES = [
     "categorie", "groupe", "designation", "section", "materiau", "longueur_mm", "quantite",
@@ -63,9 +66,24 @@ def _entiere(piece: Piece) -> list[float]:
     return [piece.longueur_mm]
 
 
-def _a_plat(largeur: float, epaisseurs: int = 1) -> Callable[[Piece], list]:
-    """Une pièce pliée : sa longueur par sa largeur dépliée."""
-    return lambda p: [(p.longueur_mm, largeur)] * epaisseurs
+# Une pièce pliée, à plat : ses côtés mesurés dehors, moins une épaisseur par pli.
+# Un tour complet autour d’un axe de 4, en tôle de 2 : 19 mm.
+FLANS: dict[str, Callable[[Piece], tuple[float, float]]] = {
+    # Deux bouts et le bord du bas pliés à 8 mm, le haut roulé.
+    "Tôle de volet": lambda p: (_cotes(p)[0][0] + 2 * 6, _cotes(p)[0][1] - 4 + 19 + 6),
+    "Chapeau": lambda p: (_cotes(p)[0][0] + 2 * 5, _cotes(p)[0][1] + 2 * 5),
+    "Protection de pignon": lambda p: (p.longueur_mm, 20 + 9 - 2),
+    "Patte de charnière": lambda p: (p.longueur_mm + 19, 40),
+    "Chape de béquille": lambda p: (p.longueur_mm, 12 + 2 * (15 - 2)),
+    "Sabot de béquille": lambda p: (p.longueur_mm, 12 + 2 * (20 - 2)),
+    "Gâche": lambda p: (p.longueur_mm, 9 + 6.5 - 2),
+    "Chape de fusée": lambda p: (96 + 2 * (65 - 8), p.longueur_mm),
+    "Chape de timon": lambda p: (50 + 2 * (58 - 5), p.longueur_mm),
+}
+
+
+def _flan(piece: Piece) -> list[tuple[float, float]]:
+    return [FLANS[piece.designation](piece)]
 
 
 @dataclass(frozen=True)
@@ -130,14 +148,14 @@ REGLES: list[Regle] = [
     Regle("Protection de paroi", _U, "ALU-U-40x50x40-{longueur}"),
     Regle("Protection du bord", _U, "ALU-U-40x50x40-{longueur}"),
     Regle("Protection de joue", _U, "ALU-U-40x50x40-{longueur}"),
-    _plaque("Tôle de volet", f"Tôle 2 mm, {_DIMS}", "ALU-TOLE-2"),
-    _plaque("Chapeau", f"Tôle 2 mm, {_DIMS}", "ALU-TOLE-2"),
-    _plaque("Protection de pignon", "Cornière 20 × 9 × 2", "ALU-TOLE-2", _a_plat(29)),
-    _plaque("Chape de béquille", "U 12 × 15 × 2", "ALU-TOLE-2", _a_plat(42)),
-    _plaque("Sabot de béquille", "U 12 × 20 × 2", "ALU-TOLE-2", _a_plat(52)),
+    _plaque("Tôle de volet", f"Tôle 2 mm, {_DIMS}", "ALU-TOLE-2", _flan),
+    _plaque("Chapeau", f"Tôle 2 mm, {_DIMS}", "ALU-TOLE-2", _flan),
+    _plaque("Protection de pignon", "Cornière 20 × 9 × 2", "ALU-TOLE-2", _flan),
+    _plaque("Chape de béquille", "U 12 × 15 × 2", "ALU-TOLE-2", _flan),
+    _plaque("Sabot de béquille", "U 12 × 20 × 2", "ALU-TOLE-2", _flan),
     _barre("Béquille", "Plat 12 × 6", "ALU-PLAT-20x5"),
-    _plaque("Patte de charnière", "Plat 40 × 2", "INOX-TOLE-2", _a_plat(40)),
-    _plaque("Gâche", "Cornière 9 × 6 × 2", "INOX-TOLE-2", _a_plat(15)),
+    _plaque("Patte de charnière", "Plat 40 × 2", "INOX-TOLE-2", _flan),
+    _plaque("Gâche", "Cornière 9 × 6 × 2", "INOX-TOLE-2", _flan),
     _barre("Axe de volet", "Rond Ø 4", "INOX-ROND-4"),
     Regle("Axe de béquille", "Rond Ø 6", "AXE-6x15"),
     Regle("Goupille de béquille", "Rond Ø 6", "AXE-6x20"),
@@ -152,9 +170,9 @@ REGLES: list[Regle] = [
     Regle("Bague de fusée", "Bague Ø 30, axe Ø 20", "BAGUE-20", pieces=2),
     Regle("Pneu", r"Ø \d+ × \d+", "ROUE-400"),
     Regle("Jante", r"Ø \d+, axe Ø 20", "ROUE-400", avec="Pneu"),
-    # Les chapes sont des plats à faire plier : la longueur est celle du plat déplié.
-    _barre("Chape de fusée", "U 96 × 65 × 8", "ACIER-PLAT-50x8", lambda p: [96 + 2 * (65 - 8)]),
-    _barre("Chape de timon", "U 50 × 58 × 5", "ACIER-PLAT-50x5", lambda p: [50 + 2 * (58 - 5)]),
+    # Les chapes sont des plats à faire plier.
+    _barre("Chape de fusée", "U 96 × 65 × 8", "ACIER-PLAT-50x8", lambda p: [_flan(p)[0][0]]),
+    _barre("Chape de timon", "U 50 × 58 × 5", "ACIER-PLAT-50x5", lambda p: [_flan(p)[0][0]]),
     Regle("Fusée pivotante", "Axe Ø 20, pivot Ø 16", "FUSEE-20"),
     _barre("Levier de fusée", "Plat 30 × 8", "ACIER-PLAT-30x8"),
     _barre("Équerre", "Cornière 45 × 45 × 5", "ACIER-CORNIERE-45x45"),
@@ -208,8 +226,9 @@ def _un(pieces: list[Piece]) -> float:
     return 1
 
 
+# Un des deux boulons d’une chape de fusée serre aussi l’équerre.
 _BOULONS_LONGS = _par_piece(Jambe=2)
-_BOULONS = _par_piece(**{"Contrevent": 1, "Chape_de_fusée": 2, "Équerre": 2, "Platine_de_direction": 4})
+_BOULONS = _par_piece(**{"Contrevent": 1, "Chape_de_fusée": 2, "Équerre": 1, "Platine_de_direction": 4})
 _VIS_M10 = _par_piece(**{"Chape_de_timon": 2, "Levier_de_fusée": 2})
 _BOUTS_DE_TIGE = _par_piece(Tige_de_cales=2)
 _TOUS_LES_BOULONS = _somme(_BOULONS_LONGS, _BOULONS, _VIS_M10)
@@ -229,11 +248,11 @@ REGLES_QUINCAILLERIE: list[RegleQuincaillerie] = [
         Montant=2, Lisse_basse=4, Lisse_haute=2, Montant_de_joue=2, Lisse_de_joue=2, Lambourde=3,
         Raidisseur=2, Bord_du_bac=4, Tasseau_du_centre=3)),
     Q("Contreplaqués sur l’ossature", "VIS-4x40", _somme(
-        _bords(150, "Peau extérieure", "Peau intérieure", "Peau extérieure de joue", "Peau intérieure de joue",
+        _bords(PAS_VIS_PANNEAUX, "Peau extérieure", "Peau intérieure", "Peau extérieure de joue", "Peau intérieure de joue",
                "Fond du bac", "Panneau du centre", "Séparation"),
         _par_piece(Tablette=4))),
     Q("Cloisons, pignons, rives et protections en aluminium", "VIS-4x30", _somme(
-        _bords(200, "Protection de poteau", "Protection de paroi", "Protection du bord", "Protection de joue"),
+        _bords(PAS_VIS_PROFILES, "Protection de poteau", "Protection de paroi", "Protection du bord", "Protection de joue"),
         _par_piece(Cloison=4, Pignon=4, Rive=4, Égouttoir=4, Gâche=1, Sabot_de_béquille=2, Protection_de_pignon=2))),
     Q("Charnières et chapes de béquille sur les volets", "RIVET-4,8x10",
       _par_piece(Patte_de_charnière=2, Chape_de_béquille=2)),
@@ -333,6 +352,13 @@ class Chiffrage:
 
 def _regle(piece: Piece, regles: list[Regle]) -> Regle | None:
     return next((r for r in regles if r.correspond(piece)), None)
+
+
+def a_faconner(piece: Piece) -> bool:
+    """Vrai pour une pièce à découper ou à percer, faux pour ce qui s’achète
+    fini ou n’est pas à acheter."""
+    regle = _regle(piece, REGLES)
+    return regle is not None and (regle.debit is not None or "{longueur}" in regle.reference)
 
 
 def _ligne_piece(piece: Piece, quantite: int, regle: Regle, prix: dict[str, Article]) -> tuple[Ligne, list]:

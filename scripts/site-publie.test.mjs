@@ -117,6 +117,22 @@ test('la page Vue 3D donne les hauteurs du toit et les places de l’énergie', 
   }
 });
 
+test('la page Plans montre l’aperçu de chaque planche et donne son PDF', () => {
+  const html = principal(page('docs/mangeoire/plans'));
+  const cles = fs.readdirSync(path.join(BUILD, 'mangeoire')).map((f) => f.match(/^plan-(.+)\.pdf$/)?.[1])
+    .filter(Boolean).sort();
+  assert.equal(cles.length, 8);
+  const lus = (motif) => [...html.matchAll(motif)].map((m) => m[1]);
+  assert.deepEqual(lus(/<img[^>]*src="\/automedon\/mangeoire\/plan-([^"]+)\.svg"/g), cles);
+  assert.deepEqual(lus(/<a[^>]*href="\/automedon\/mangeoire\/plan-([^"]+)\.pdf"/g), cles);
+  const titres = lus(/<figcaption[^>]*><strong>([^<]+)<\/strong>/g);
+  for (const [i, cle] of cles.entries()) {
+    const svg = fs.readFileSync(path.join(BUILD, `mangeoire/plan-${cle}.svg`), 'utf8');
+    const [reference, ...titre] = titres[i].split(' ');
+    for (const attendu of [reference, titre.join(' ')]) assert.ok(svg.includes(`>${attendu}</text>`), attendu);
+  }
+});
+
 test('la Liste d’achat se télécharge en CSV et dit ce qui reste hors du total', () => {
   const html = principal(page('docs/mangeoire/liste-des-pieces'));
   const lien = html.match(/href="\/automedon\/(mangeoire\/[^"]+\.csv)"/)[1];

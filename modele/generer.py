@@ -4,8 +4,8 @@
 
 Écrit dans docs-site/static/mangeoire/ (publié avec la documentation) la vue 3D
 glTF binaire (mangeoire.glb), les cotes du modèle (cotes.json), la liste
-d’achat chiffrée (pieces.csv) et le catalogue de sa quincaillerie
-(catalogue.json et catalogue.glb). Ces fichiers sont commités ; la CI relance ce
+d’achat chiffrée (pieces.csv), le catalogue de sa quincaillerie (catalogue.json
+et catalogue.glb) et les plans A3 (plan-*.pdf, aperçus plan-*.svg). Ces fichiers sont commités ; la CI relance ce
 script et échoue s’ils ne correspondent plus au modèle.
 
 freecadcmd importe ce fichier comme un module (pas en __main__) et rend 0 même
@@ -31,7 +31,9 @@ def main() -> int:
         return 2
     from mangeoire.catalogue import QuincaillerieSansFiche
     from mangeoire.chiffrage import DebitImpossible, PieceSansLigne
+    from mangeoire.dessin import PlancheIllisible
     from mangeoire.livrables import ecrire_livrables
+    from mangeoire.planches import PieceSansPlan
     from mangeoire.prix import TablePrixInvalide
 
     try:
@@ -41,6 +43,9 @@ def main() -> int:
         return 2
     except (PieceSansLigne, DebitImpossible, TablePrixInvalide, QuincaillerieSansFiche) as erreur:
         sys.stderr.write(f"liste d’achat : {erreur}\n")
+        return 2
+    except (PieceSansPlan, PlancheIllisible) as erreur:
+        sys.stderr.write(f"plans : {erreur}\n")
         return 2
     for chemin in chemins:
         sys.stderr.write(f"écrit {chemin.relative_to(ICI.parent)}\n")

@@ -32,7 +32,7 @@ from mangeoire.commun import (
     ALUMINIUM, BACS, CASES, CENTRE, CHASSIS, CONTREPLAQUE, DOUGLAS, FACES, FOIN, GROUPES, LESQUES, PAROIS, RESERVE,
     TRAPPES, poser, sur_face)
 from mangeoire.piece import Collecte, Piece, boite, profil_couche, profil_vertical
-from mangeoire.roues import roues
+from mangeoire.roues import percer_traverse, roues
 from mangeoire.toit import toit
 from parametres import Parametres
 
@@ -106,6 +106,8 @@ def _chassis(p: Parametres, c: Collecte) -> None:
         traverse = boite(x, x + l, -d + l, d - l, *z)
         if x in (-d, d - l):  # celles du milieu sont hors de portée
             traverse = _arrondir(p, traverse, ("z", z[0]), ("x", -d), ("x", d))
+        elif x not in (-centre, centre - l):  # celles des roues
+            traverse = percer_traverse(p, traverse)
         c.ajouter(CHASSIS, "Traverse", DOUGLAS, section, p.cote - 2 * l, traverse)
     e, t = p.epaisseur_paroi, p.protection
     metal, ame = _coiffe(p, -d, -d + e, e, 0)

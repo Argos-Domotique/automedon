@@ -69,7 +69,7 @@ def _bornes_volet(p: Parametres) -> tuple[float, float]:
     return -p.cote / 2, p.centre / 2 - p.epaisseur_volet - 2 * p.jeu_volet
 
 
-def _pattes(p: Parametres) -> list[float]:
+def pattes(p: Parametres) -> list[float]:
     """Le milieu en u des pattes de charnière."""
     u0, u1 = _bornes_volet(p)
     n = max(2, round((u1 - u0) / 250))
@@ -144,7 +144,7 @@ class _Volet:
         tole = coin(tole, 0).cut(bois)
         percage = self._incliner(Part.makeCylinder(4, 4 * r, V(self.u_verrou, self.h - self.s_verrou, self.z - 2 * r)))
         tole, bois = tole.cut(percage), bois.cut(percage)
-        for u in _pattes(p):  # le nez s’interrompt pour laisser passer la patte
+        for u in pattes(p):  # le nez s’interrompt pour laisser passer la patte
             tole = tole.cut(self._incliner(boite(u - PATTE / 2 - 0.5, u + PATTE / 2 + 0.5, self.h - r - 0.2,
                                                  self.h + 2 * r, self.z - 2 * r, self.z + 2 * r)))
         largeur = round(self.h / math.cos(p.angle_volet) + r)
@@ -160,7 +160,7 @@ class _Volet:
         self._fixe("Axe de volet", INOX, f"Rond Ø {2 * creux:g}", self.u1 - self.u0 - 2,
                    _cylindre_u(creux, self.u0 + 1, self.u1 - 1, self.h, self.z))
         bas = self.z - (p.axe_volet - p.bord_recharge) // 2
-        for u in _pattes(p):
+        for u in pattes(p):
             a, b = u - PATTE / 2, u + PATTE / 2
             patte = _cylindre_u(r, a, b, self.h, self.z).fuse(
                 boite(a, b, self.h + creux, self.h + r, bas, self.z)).cut(_cylindre_u(creux, a, b, self.h, self.z))
@@ -232,7 +232,7 @@ def _pignon(p: Parametres, c: Collecte, face: int) -> None:
     pignon = _plaque([(u0, sol), (u0, haut), (u1, haut), (u1, sol)], debut, dos).fuse(
         _plaque([(u0, sol), (coude, haut), (u1, haut), (u1, sol)], dos, fin)).removeSplitter()
     creux, bas = p.portee_volet + p.epaisseur_volet / 2 - p.tole_volet, (p.axe_volet + sol) // 2
-    for u in _pattes(p):
+    for u in pattes(p):
         pignon = pignon.cut(boite(u - PATTE / 2, u + PATTE / 2, creux, fin, bas, haut))
     # Le bout dépasse du volet voisin, à portée de dents : il est coiffé.
     retour = u0 + 20

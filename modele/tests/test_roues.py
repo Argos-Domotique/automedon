@@ -104,6 +104,43 @@ def test_roues_braquees_et_timon_retire_rien_ne_depasse_du_carre(changements):
             assert min(b.XMin, b.YMin) >= -demi and max(b.XMax, b.YMax) <= demi, (course, piece.nom)
 
 
+def _boulon(depart, axe, longueur):
+    """Un M10 dans son trou, et de chaque côté la place de sa tête ou de son écrou."""
+    tige = Part.makeCylinder(5, longueur, depart, axe)
+    bouts = [depart - axe * 7, depart + axe * longueur]
+    return tige, [Part.makeCylinder(9.5, 7, bout, axe) for bout in bouts]
+
+
+def test_les_trous_des_boulons_se_font_face_et_rien_ne_gene_tetes_ni_ecrous(modele):
+    X, Z = V(1, 0, 0), V(0, 0, 1)
+    f, k, a, z = 405, 500, 450, 200  # flanc d’une jambe, pivot, essieu, axe des roues
+    boulons = []
+    for y in (-a, a):
+        vers = -1 if y > 0 else 1
+        for h in (440, 480):
+            boulons.append((V(f - 60, y, h), X, 110, {"Traverse", "Jambe"}))
+        boulons.append((V(f - 5, y + 15 * vers, z + 90), X, 55, {"Contrevent", "Jambe"}))
+    boulons += [
+        (V(f, -a, z + 25), X, k - 37 - f, {"Jambe", "Chape de fusée"}),
+        (V(f - 5, -a, z - 20), X, k - 37 - f + 5, {"Équerre", "Jambe", "Chape de fusée"}),
+        (V(f - 32, -a, z + 5), Z, 55, {"Équerre", "Traverse de direction"}),
+        *((V(x, -a, z + 4), Z, 56, {"Platine de direction", "Traverse de direction"}) for x in (60, 95)),
+        *((V(0, -a - 150 + y, z - 4), Z, 12, {"Palonnier", "Chape de timon"}) for y in (-13, 13)),
+    ]
+    pieces = [p for p in modele.pieces if p.groupe in ("Châssis", "Roues", "Timon", "Centre fixe")]
+    for depart, axe, longueur, attendues in boulons:
+        tige, bouts = _boulon(depart, axe, longueur)
+        large = Part.makeCylinder(6, longueur, depart, axe)
+        assert {p.designation for p in pieces if _touche(large, p.forme)} == attendues, depart
+        for p in pieces:
+            for course in (COURSES if p.mouvement else (0,)):
+                if p.mouvement and "Palonnier" in attendues and course:
+                    continue  # ces boulons tournent avec le palonnier
+                forme = p.forme_a(course)
+                assert not _touche(tige, forme), (depart, p.nom, course)
+                assert not any(_touche(b, forme) for b in bouts), (depart, p.nom, course)
+
+
 def test_le_timon_se_retire_par_une_broche(modele):
     """Il dépasse devant, monte à hauteur de main, et ne tient qu’au palonnier."""
     timon = modele.groupe("Timon")

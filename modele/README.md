@@ -19,7 +19,10 @@ Le modèle paramétrique de la mangeoire, en Python, piloté par FreeCAD, sur l�
 | `mangeoire/cotes.py` | Les cotes que le modèle publie, dont le jeu réel autour de la lesque. |
 | `mangeoire/piece.py` | Une pièce : forme FreeCAD (pavé ou profilé) et débit ; `Collecte` les range par groupe et les nomme. Une pièce qui suit un volet porte son mouvement, de fermé à ouvert. |
 | `mangeoire/export.py` | La vue 3D glTF binaire, déterministe ; un rendu par matériau (`MATERIAUX`), une animation par volet. |
-| `mangeoire/livrables.py` | Écrit `mangeoire.glb`, `cotes.json`, `pieces.csv`, `catalogue.json` et `catalogue.glb`. |
+| `mangeoire/planches.py` | Les huit plans A3 (`PLANCHES`) : vues d’assemblage, et une fiche par pièce à découper ou à percer (`FICHES`). Une pièce sans fiche arrête la génération. |
+| `mangeoire/dessin.py` | Projette les pièces, pose les cotes et les textes là où rien ne les gêne, range les vues sur la page. Une cote sans place libre arrête la génération. |
+| `mangeoire/pdf.py` | Écrit une planche en PDF et en SVG, toujours avec les mêmes octets. |
+| `mangeoire/livrables.py` | Écrit `mangeoire.glb`, `cotes.json`, `pieces.csv`, `catalogue.json`, `catalogue.glb` et les plans (`plan-<clé>.pdf` et `.svg`). |
 | `comparer_livrables.py` | Compare les livrables commités à une régénération : les `.glb` par ce qu’ils disent du modèle, à 2 mm près, le reste octet pour octet. |
 
 `pas_case` est un minimum : si la rangée a plus de place que n’en demandent ses cases, elles se la partagent. Passer de 6 à 5 cases les élargit donc de 150 à 180 mm.
@@ -41,6 +44,7 @@ Ouvrir le lien de la ligne dans `prix.csv`, corriger `prix_unitaire_eur` et `dat
 - `mesure` dit comment le besoin se compte : `u` (à la pièce), `m` (au mètre) ou `plaque`. `contenu` dit ce que contient l’unité d’achat : `100` vis, `3` m, une plaque de `2500x1220`.
 - **Un article introuvable** garde sa ligne, avec prix, date, vendeur et lien vides : la liste le signale et le total se dit partiel. Ne jamais estimer un prix.
 - **Une pièce nouvelle, ou dont la section change**, demande sa règle dans `REGLES`.
+- **Une pièce nouvelle à découper ou à percer** demande aussi sa fiche dans `FICHES` (`mangeoire/planches.py`), et une planche nouvelle sa ligne dans `docs-site/src/components/ApercusPlans.tsx`.
 - **Un article de quincaillerie nouveau** demande sa fiche dans `CATALOGUE` (`mangeoire/catalogue.py`). Ses cotes viennent de la norme ou de la page du vendeur ; ce que ni l’une ni l’autre ne donne ne s’invente pas.
 
 ## Régénérer
@@ -66,4 +70,4 @@ modele/.venv/bin/python -m pip install pytest
 
 Puis `/t`, ou `cd modele && .venv/bin/python -m pytest`. `tests/conftest.py` relance la suite sous `freecadcmd`, comme la CI (`AUTOMEDON_SANS_FREECADCMD=1` garde le venv).
 
-Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/vue-3d.test.mjs scripts/liste-achat.test.mjs scripts/catalogue.test.mjs`.
+Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/vue-3d.test.mjs scripts/liste-achat.test.mjs scripts/catalogue.test.mjs scripts/plans.test.mjs`.

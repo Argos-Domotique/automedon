@@ -32,6 +32,7 @@ Des chevaux au pré sont nourris à la main, matin et soir, tous les jours : cou
 - **Roues avant sur fusées pivotantes**, reliées par une barre et un palonnier, braquées de 30° au plus. Un essieu avant entier qui pivote au milieu aurait dépassé du carré une fois braqué. Des cales serrées sur les roues arrière plutôt qu’un frein : rien à régler ni à gripper dehors.
 - **Contreplaqué okoumé et peuplier (450 kg/m³)** : le modèle calcule environ 291 kg à vide et 338 kg chargée, réserve de 34 kg comprise pour les trappes et l’énergie. Un tout okoumé (500 kg/m³) ajouterait environ 11 kg et prendrait presque toute la marge.
 - **Liste d’achat aux prix tenus à la main**, datés, chez des vendeurs français (`modele/prix.csv`). Un article introuvable est signalé, jamais estimé ; les trappes, les moteurs et l’énergie sont « à choisir » et hors du total.
+- **Plans A3 tirés du modèle** : toutes les cotes et tous les trous de boulons s’y lisent. Les trous des vis à bois et des rivets se tracent au montage ; ceux des leviers de fusée attendent la fusée achetée.
 - **Toit en quatre volets**, un par rangée, autour du centre fixe.
 - **350 kg au plus, foin compris**, pour un déplacement à 2 ou 3 sur un pré plat et sec.
 - **Chevaux de 1,35 à 1,70 m au garrot, jusqu’à 900 kg.** Poneys, poulains et très grands chevaux de trait ne sont pas garantis.

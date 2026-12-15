@@ -11,7 +11,10 @@ from mangeoire.livrables import ecrire_livrables
 
 DEPOT = Path(__file__).resolve().parents[2]
 COMMITES = DEPOT / "docs-site" / "static" / "mangeoire"
-LIVRABLES = ["catalogue.glb", "catalogue.json", "cotes.json", "mangeoire.glb", "pieces.csv"]
+PLANS = [f"plan-{cle}.{suffixe}" for cle in (
+    "1-ensemble", "2-structure", "3-cases", "4-bacs", "5-toit", "6-ferrures-du-toit", "7-chassis", "8-direction")
+    for suffixe in ("pdf", "svg")]
+LIVRABLES = ["catalogue.glb", "catalogue.json", "cotes.json", "mangeoire.glb", "pieces.csv", *PLANS]
 
 
 def test_deux_generations_donnent_les_memes_octets(tmp_path):
@@ -73,6 +76,20 @@ def test_une_piece_sans_ligne_d_achat_arrete_la_generation_sans_rien_ecrire(tmp_
     fini, sortie = _generer(tmp_path, 'Regle("Pneu"', 'Regle("Pneumatique"', "mangeoire/chiffrage.py")
     assert fini.returncode == 2
     assert "sans ligne d’achat : « Pneu »" in fini.stderr and "Traceback" not in fini.stderr
+    assert not sortie.exists()
+
+
+def test_une_piece_a_decouper_sans_plan_arrete_la_generation_sans_rien_ecrire(tmp_path):
+    fini, sortie = _generer(tmp_path, '_barre(_S, "Poteau")', '_barre(_S, "Pilier")', "mangeoire/planches.py")
+    assert fini.returncode == 2
+    assert "plans : sans plan : Poteau" in fini.stderr and "Traceback" not in fini.stderr
+    assert not sortie.exists()
+
+
+def test_une_cote_sans_place_arrete_la_generation_sans_rien_ecrire(tmp_path):
+    fini, sortie = _generer(tmp_path, "CORPS = 2.3", "CORPS = 60", "mangeoire/dessin.py")
+    assert fini.returncode == 2
+    assert fini.stderr.startswith("plans : ") and "Traceback" not in fini.stderr
     assert not sortie.exists()
 
 

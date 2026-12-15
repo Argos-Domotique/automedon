@@ -56,7 +56,7 @@ jobs:
           python-version: "3.13"
 
       # Avant les tests : c’est lui qui dit quoi faire d’un livrable périmé. Les
-      # JSON octet pour octet, les .glb par ce qu’ils disent du modèle, car OCC ne
+      # JSON, CSV, PDF et SVG octet pour octet, les .glb par ce qu’ils disent du modèle, car OCC ne
       # triangule pas pareil sous macOS et sous Linux.
       - name: Comparer avec les livrables commités
         run: |
