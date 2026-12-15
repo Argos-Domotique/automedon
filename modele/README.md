@@ -70,4 +70,4 @@ modele/.venv/bin/python -m pip install pytest
 
 Puis `/t`, ou `cd modele && .venv/bin/python -m pytest`. `tests/conftest.py` relance la suite sous `freecadcmd`, comme la CI (`AUTOMEDON_SANS_FREECADCMD=1` garde le venv).
 
-Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/vue-3d.test.mjs scripts/liste-achat.test.mjs scripts/catalogue.test.mjs scripts/plans.test.mjs`.
+Le site construit se vérifie à part : `node --test scripts/site-publie.test.mjs scripts/accueil.test.mjs scripts/vue-3d.test.mjs scripts/liste-achat.test.mjs scripts/catalogue.test.mjs scripts/plans.test.mjs`.

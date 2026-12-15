@@ -69,7 +69,7 @@ export async function ouvrirScene(element: HTMLCanvasElement): Promise<Scene3D> 
 }
 
 /** Un glTF binaire (.glb), lu par le chargeur de three.js. */
-export async function chargerGlb(src: string): Promise<GLTF> {
+async function chargerGlb(src: string): Promise<GLTF> {
   const {GLTFLoader} = await import('three/examples/jsm/loaders/GLTFLoader.js');
   return new GLTFLoader().loadAsync(src);
 }

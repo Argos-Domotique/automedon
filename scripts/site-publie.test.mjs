@@ -54,10 +54,11 @@ test('les fichiers des pages retirées restent dans le dépôt', () => {
   }
 });
 
-test('l’accueil ne montre ni changelog, ni bugs, ni feuille de route, et mène à la Présentation', () => {
+test('l’accueil tient en une animation, un titre, une phrase, la vue 3D et un lien vers sa page', () => {
   const accueil = principal(page(''));
-  assert.doesNotMatch(texte(accueil), /changelog|bugs|feuille de route|dernières versions/i);
-  assert.match(accueil, /href="\/automedon\/docs\/mangeoire\/presentation"/);
+  assert.match(texte(accueil), /^ *Automedon [^.]+\. La page Vue 3D *$/);
+  assert.equal(accueil.match(/<h[1-6]/g).length, 1);
+  assert.deepEqual([...accueil.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/automedon/docs/mangeoire/vue-3d']);
 });
 
 test('la Présentation donne les dimensions, la réserve et les chevaux prévus', () => {

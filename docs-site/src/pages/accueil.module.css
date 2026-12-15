@@ -3,7 +3,7 @@
 }
 
 .titre {
-  margin: 1.5rem 0 0;
+  margin: 1.5rem 0 3rem;
   max-width: 44rem;
 }
 
@@ -17,8 +17,4 @@
   font-size: 1.2rem;
   line-height: 1.5;
   color: var(--automedon-muted-texte);
-}
-
-.actions {
-  margin: 1.5rem 0 0;
 }
